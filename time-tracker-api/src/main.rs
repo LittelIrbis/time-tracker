@@ -16,6 +16,10 @@ use tasks::list::list_tasks;
 use tasks::create::create_task;
 use tasks::update::update_task;
 use tasks::delete::delete_task;
+use projects::list::list_projects;
+use projects::create::create_project;
+use projects::update::update_project;
+use projects::delete::delete_project;
 use app::state::AppState;
 
 
@@ -25,15 +29,15 @@ async fn get_health_live() -> Json<Value> {
 
 fn create_router(app_state: Arc<AppState>) -> Router {
     Router::new()
+        .route("/health/live", routing::get(get_health_live))
         .route("/tasks/list", routing::get(list_tasks))
         .route("/tasks/create", routing::post(create_task))
         .route("/tasks/update", routing::post(update_task))
         .route("/tasks/delete", routing::post(delete_task))
-        .route("/health/live", routing::get(get_health_live))
-        .route("/projects/list", routing::get(projects::list::list_projects))
-        .route("/projects/create", routing::post(projects::create::create_project))
-        .route("/projects/update", routing::post(projects::update::update_project))
-        .route("/projects/delete", routing::post(projects::delete::delete_project))
+        .route("/projects/list", routing::get(list_projects))
+        .route("/projects/create", routing::post(create_project))
+        .route("/projects/update", routing::post(update_project))
+        .route("/projects/delete", routing::post(delete_project))
         .with_state(app_state)
 }
 
