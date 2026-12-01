@@ -11,6 +11,7 @@ use sqlx::pool::Pool;
 mod tasks;
 mod app;
 mod projects;
+mod tags;
 
 use tasks::list::list_tasks;
 use tasks::create::create_task;
@@ -20,6 +21,10 @@ use projects::list::list_projects;
 use projects::create::create_project;
 use projects::update::update_project;
 use projects::delete::delete_project;
+use tags::list::list_tags;
+use tags::create::create_tag;
+use tags::update::update_tag;
+use tags::delete::delete_tag;
 use app::state::AppState;
 
 
@@ -38,6 +43,10 @@ fn create_router(app_state: Arc<AppState>) -> Router {
         .route("/projects/create", routing::post(create_project))
         .route("/projects/update", routing::post(update_project))
         .route("/projects/delete", routing::post(delete_project))
+        .route("/tags/list", routing::get(list_tags))
+        .route("/tags/create", routing::post(create_tag))
+        .route("/tags/update", routing::post(update_tag))
+        .route("/tags/delete", routing::post(delete_tag))
         .with_state(app_state)
 }
 
