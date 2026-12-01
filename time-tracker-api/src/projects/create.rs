@@ -24,8 +24,8 @@ pub async fn create_project(
 
     let new_project: Project = 
         sqlx::query_as(
-            "INSERT INTO projects (name, description, color, default_deadline) 
-             VALUES ($1, $2, COALESCE($3, '#7f64c7'), $4) 
+            "INSERT INTO projects (name, description, color, default_deadline) \
+             VALUES ($1, $2, COALESCE($3, '#7f64c7'), $4) \
              RETURNING id, name, description, color, default_deadline, created_at"
         )
         .bind(create_project.name)

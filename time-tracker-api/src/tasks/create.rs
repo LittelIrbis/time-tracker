@@ -23,7 +23,8 @@ pub async fn create_task(
 
     let new_task: Task = 
         sqlx::query_as(
-            "INSERT INTO tasks (name, start, \"end\") VALUES ($1, $2, $3) RETURNING id, name, start, \"end\""
+            "INSERT INTO tasks (name, start, \"end\") VALUES ($1, $2, $3) \
+            RETURNING id, name, start, \"end\""
         )
         .bind(create_task.name)
         .bind(create_task.start)

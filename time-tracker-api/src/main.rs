@@ -32,7 +32,6 @@ fn create_router(app_state: Arc<AppState>) -> Router {
         .route("/health/live", routing::get(get_health_live))
         .route("/projects/list", routing::get(projects::list::list_projects))
         .route("/projects/create", routing::post(projects::create::create_project))
-        
         .with_state(app_state)
 }
 
