@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Sidebar } from '../features/navigation/Sidebar';
 import { DashboardPage } from '../pages/DashboardPage';
@@ -7,15 +8,16 @@ import { ProjectsPage } from '../pages/ProjectsPage';
 import { SettingsPage } from '../pages/SettingsPage';
 
 function App() {
+  const [isCollapsed, setIsCollapsed] = useState(false);
+
   return (
     <BrowserRouter>
       <div style={{ display: 'flex', height: '100vh', background: 'var(--color-bg-main)' }}>
         
-        {/* Сайтбар всегда слева */}
-        <Sidebar />
+        <Sidebar isCollapsed={isCollapsed} onToggle={() => setIsCollapsed(!isCollapsed)} />
 
-        {/* Контент страницы (меняется при переходе) */}
-        <main style={{ flex: 1, overflow: 'auto', padding: '2rem' }}>
+        {/* Убрали padding и overflow у main, так как теперь Layout управляет этим */}
+        <main style={{ flex: 1, overflow: 'hidden' }}>
           <Routes>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="/dashboard" element={<DashboardPage />} />
