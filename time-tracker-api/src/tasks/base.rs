@@ -8,4 +8,8 @@ pub struct Task {
     pub name: String,
     pub start: DateTime<Utc>,
     pub end: Option<DateTime<Utc>>,
+
+    pub project_id: Option<i64>,
+    pub planned_until: Option<DateTime<Utc>>,
+    pub is_completed: bool,
 }
