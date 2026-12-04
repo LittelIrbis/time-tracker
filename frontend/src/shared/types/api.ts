@@ -54,3 +54,9 @@ export interface Project {
   default_deadline: string | null;
   created_at: string;
 }
+
+export interface Tag {
+  id: number;
+  name: string;
+  color: string;
+}

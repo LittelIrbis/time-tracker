@@ -6,6 +6,8 @@ import { StatisticsPage } from '../pages/StatisticsPage';
 import { TasksPage } from '../pages/TasksPage';
 import { ProjectsPage } from '../pages/ProjectsPage';
 import { SettingsPage } from '../pages/SettingsPage';
+import { TagsPage } from '../pages/TagsPage';
+
 
 function App() {
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -25,6 +27,7 @@ function App() {
             <Route path="/tasks" element={<TasksPage />} />
             <Route path="/projects" element={<ProjectsPage />} />
             <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/tags" element={<TagsPage />} />
           </Routes>
         </main>
 

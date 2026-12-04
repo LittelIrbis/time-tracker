@@ -11,7 +11,7 @@ use super::base::Tag;
 #[derive(Deserialize)]
 pub struct CreateTag {
     pub name: String,
-    pub color: Option<String>,
+    pub color: String,
 }
 
 pub async fn create_tag(
@@ -21,8 +21,7 @@ pub async fn create_tag(
 
     let new_tag: Tag =
         sqlx::query_as(
-            "INSERT INTO tags (name, color) VALUES ($1, COALESCE($2, '#7f64c7')) \
-             RETURNING id, name, color"
+            "INSERT INTO tags (name, color) VALUES ($1, $2) RETURNING id, name, color"
         )
         .bind(create_tag.name)
         .bind(create_tag.color)
