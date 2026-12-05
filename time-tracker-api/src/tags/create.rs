@@ -20,9 +20,7 @@ pub async fn create_tag(
 ) -> Json<Tag> {
 
     let new_tag: Tag =
-        sqlx::query_as(
-            "INSERT INTO tags (name, color) VALUES ($1, $2) RETURNING id, name, color"
-        )
+        sqlx::query_as("INSERT INTO tags (name, color) VALUES ($1, $2) RETURNING id, name, color")
         .bind(create_tag.name)
         .bind(create_tag.color)
         .fetch_one(&state.db_pool)

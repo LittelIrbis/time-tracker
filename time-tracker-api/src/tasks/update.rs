@@ -34,24 +34,24 @@ pub async fn update_task(
 
     match sqlx::query_as::<_, Task>(
         "UPDATE tasks SET 
-            name = COALESCE($2, name), 
-            start = COALESCE($3, start), 
-            \"end\" = COALESCE($4, \"end\"),
-            project_id = COALESCE($5, project_id),
-            planned_until = COALESCE($6, planned_until),
-            is_completed = COALESCE($7, is_completed)
-         WHERE id = $1 
-         RETURNING id, name, start, \"end\", project_id, planned_until, is_completed"
+            name = COALESCE($2, name), \
+            start = COALESCE($3, start), \
+            \"end\" = COALESCE($4, \"end\"), \
+            project_id = COALESCE($5, project_id), \
+            planned_until = COALESCE($6, planned_until), \
+            is_completed = COALESCE($7, is_completed) \
+        WHERE id = $1 \
+        RETURNING id, name, start, \"end\", project_id, planned_until, is_completed"
     )
-    .bind(update_task.id)
-    .bind(update_task.new_name)
-    .bind(update_task.new_start)
-    .bind(update_task.new_end)
-    .bind(update_task.new_project_id)
-    .bind(update_task.new_planned_until)
-    .bind(update_task.new_is_completed)
-    .fetch_one(&state.db_pool)
-    .await
+        .bind(update_task.id)
+        .bind(update_task.new_name)
+        .bind(update_task.new_start)
+        .bind(update_task.new_end)
+        .bind(update_task.new_project_id)
+        .bind(update_task.new_planned_until)
+        .bind(update_task.new_is_completed)
+        .fetch_one(&state.db_pool)
+        .await
     {
         Ok(task) => Json(UpdateTaskResult {
             operation_result: OperationResult { status: OperationResultStatus::Ok },
