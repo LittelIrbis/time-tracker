@@ -40,7 +40,7 @@ fn create_router(app_state: Arc<AppState>) -> Router {
         .route("/tasks/create", routing::post(create_task))
         .route("/tasks/update", routing::post(update_task))
         .route("/tasks/delete", routing::post(delete_task))
-        
+
         .route("/projects/list", routing::get(list_projects))
         .route("/projects/create", routing::post(create_project))
         .route("/projects/update", routing::post(update_project))
