@@ -60,3 +60,10 @@ export interface Tag {
   name: string;
   color: string;
 }
+
+export interface Record {
+  id: number;
+  task_id: number;
+  start_time: string;
+  end_time: string | null;
+}

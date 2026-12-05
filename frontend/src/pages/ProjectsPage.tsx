@@ -27,7 +27,7 @@ export function ProjectsPage() {
         valA = a.name.toLowerCase();
         valB = b.name.toLowerCase();
       } else {
-        // Для дат: если null, считаем как 0 (самые старые)
+        // Для дат: если null, считаем как 0
         valA = a[sortBy] ? new Date(a[sortBy]!).getTime() : 0;
         valB = b[sortBy] ? new Date(b[sortBy]!).getTime() : 0;
       }

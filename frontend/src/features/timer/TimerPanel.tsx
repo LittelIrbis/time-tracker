@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getTasks, createTask, stopTask } from '../../shared/api/tasks';
+import { startRecord, stopRecord } from '../../shared/api/records';
 
 export function TimerPanel() {
   const queryClient = useQueryClient();
@@ -13,6 +14,7 @@ export function TimerPanel() {
 
   const { data: tasks = [] } = useQuery({ queryKey: ['tasks'], queryFn: getTasks });
   const recentTasks = Array.from(new Set(tasks.map(t => t.name))).slice(0, 5);
+  const [activeRecordId, setActiveRecordId] = useState<number | null>(null);
 
   useEffect(() => {
     let interval: ReturnType<typeof setInterval>;
@@ -32,20 +34,29 @@ export function TimerPanel() {
   };
 
   const startMutation = useMutation({
-    mutationFn: (name: string) => createTask({ name, start: new Date().toISOString(), end: null }),
-    onSuccess: () => {
+    mutationFn: async (name: string) => {
+      const task = await createTask({ name, start: new Date().toISOString(), end: null });
+      const record = await startRecord(task.id);
+      return { task, record };
+    },
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
+      queryClient.invalidateQueries({ queryKey: ['records'] }); // <--- Обновили ключ
+      setIsRunning(true);
+      setElapsedSeconds(0);
+      setActiveRecordId(data.record.id); 
+      setActiveTaskId(data.task.id);
     }
   });
 
   const stopMutation = useMutation({
-    mutationFn: (id: number) => stopTask(id),
+    mutationFn: (recordId: number) => stopRecord(recordId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['tasks'] });
-      setIsRunning(false);       
-      setActiveTaskId(null);     
-      setSelectedTaskName(null); 
-      setElapsedSeconds(0);      
+      queryClient.invalidateQueries({ queryKey: ['records'] }); // <--- Обновили ключ
+      setIsRunning(false);
+      setActiveRecordId(null);
+      setActiveTaskId(null);
+      setSelectedTaskName(null);
     }
   });
 
@@ -61,9 +72,7 @@ export function TimerPanel() {
   };
 
   const handleStop = () => {
-    if (activeTaskId !== null) {
-      stopMutation.mutate(activeTaskId);
-    }
+    if (activeRecordId) stopMutation.mutate(activeRecordId);
   };
 
   const handleReset = () => {

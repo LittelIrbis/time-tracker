@@ -12,6 +12,7 @@ mod tasks;
 mod app;
 mod projects;
 mod tags;
+mod records;
 
 use tasks::list::list_tasks;
 use tasks::create::create_task;
@@ -39,14 +40,20 @@ fn create_router(app_state: Arc<AppState>) -> Router {
         .route("/tasks/create", routing::post(create_task))
         .route("/tasks/update", routing::post(update_task))
         .route("/tasks/delete", routing::post(delete_task))
+        
         .route("/projects/list", routing::get(list_projects))
         .route("/projects/create", routing::post(create_project))
         .route("/projects/update", routing::post(update_project))
         .route("/projects/delete", routing::post(delete_project))
+
         .route("/tags/list", routing::get(list_tags))
         .route("/tags/create", routing::post(create_tag))
         .route("/tags/update", routing::post(update_tag))
         .route("/tags/delete", routing::post(delete_tag))
+
+        .route("/records/list", routing::get(records::list::list_records))
+        .route("/records/create", routing::post(records::create::create_record))
+        .route("/records/stop", routing::post(records::stop::stop_record))
         .with_state(app_state)
 }
 
