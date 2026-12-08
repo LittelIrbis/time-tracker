@@ -27,6 +27,9 @@ use tags::list::list_tags;
 use tags::create::create_tag;
 use tags::update::update_tag;
 use tags::delete::delete_tag;
+use records::list::list_records;
+use records::create::create_record;
+use records::stop::stop_record;
 use stats::get::get_stats;
 use app::state::AppState;
 
@@ -53,9 +56,9 @@ fn create_router(app_state: Arc<AppState>) -> Router {
         .route("/tags/update", routing::post(update_tag))
         .route("/tags/delete", routing::post(delete_tag))
 
-        .route("/records/list", routing::get(records::list::list_records))
-        .route("/records/create", routing::post(records::create::create_record))
-        .route("/records/stop", routing::post(records::stop::stop_record))
+        .route("/records/list", routing::get(list_records))
+        .route("/records/create", routing::post(create_record))
+        .route("/records/stop", routing::post(stop_record))
 
         .route("/stats/get", routing::get(get_stats))
 
