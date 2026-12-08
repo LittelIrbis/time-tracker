@@ -18,7 +18,8 @@ pub async fn stop_record(
     Json(payload): Json<StopRecord>,
 ) -> Json<Record> {
     let record: Record = sqlx::query_as(
-        "UPDATE records SET end_time = NOW() WHERE id = $1 RETURNING id, task_id, start_time, end_time"
+        "UPDATE records SET end_time = NOW() WHERE id = $1 \
+        RETURNING id, task_id, start_time, end_time"
     )
         .bind(payload.id)
         .fetch_one(&state.db_pool)
