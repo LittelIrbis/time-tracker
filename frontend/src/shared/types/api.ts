@@ -67,3 +67,38 @@ export interface Record {
   start_time: string;
   end_time: string | null;
 }
+
+
+// Stats ==================================
+export type StatsPeriod = 'DAY' | 'WEEK' | 'MONTH' | 'YEAR';
+export type StatsGroupBy = 'PROJECTS' | 'TASKS' | 'TAGS';
+
+export interface StatsObjectValue {
+  name: string;
+  value: number; // в часах
+}
+
+export interface StatsTotal extends StatsObjectValue {
+  color: string;
+}
+
+export interface StatsTimeline {
+  date: string; // ISO формат даты от бэкенда
+  objects: StatsObjectValue[];
+}
+
+export interface Stats {
+  meta: {
+    period: StatsPeriod;
+    group_by: StatsGroupBy;
+    project_id_filter: number | null;
+    tag_id_filter: number | null;
+  };
+  total: StatsTotal[];
+  timeline: StatsTimeline[];
+}
+
+export interface StatsResult {
+  operation_result: { status: 'Ok' | 'Error' | 'NotFound' | 'BadRequest' };
+  stats: Stats | null;
+}

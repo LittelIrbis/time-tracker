@@ -299,7 +299,7 @@ const btnStyle = {
 };
 
 const selectStyle = {
-   background: 'var(--color-bg-input)',
+  background: 'var(--color-bg-input)',
   border: '1px solid var(--color-border)',
   color: 'var(--color-text-main)',
   padding: '0.6rem 1.2rem',

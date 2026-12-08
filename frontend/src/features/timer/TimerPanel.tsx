@@ -1,21 +1,32 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getTasks, createTask, stopTask } from '../../shared/api/tasks';
+import { getTasks, createTask } from '../../shared/api/tasks';
 import { startRecord, stopRecord } from '../../shared/api/records';
+import type { Project } from '../../shared/types/api';
+import { hexToRgba } from '../../shared/utils/colors'; // Убедись, что утилита создана
 
-export function TimerPanel() {
+interface TimerPanelProps {
+  projects: Project[];
+}
+
+export function TimerPanel({ projects }: TimerPanelProps) {
   const queryClient = useQueryClient();
   
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [selectedTaskName, setSelectedTaskName] = useState<string | null>(null);
+  const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
   const [isRunning, setIsRunning] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [activeTaskId, setActiveTaskId] = useState<number | null>(null);
-
-  const { data: tasks = [] } = useQuery({ queryKey: ['tasks'], queryFn: getTasks });
-  const recentTasks = Array.from(new Set(tasks.map(t => t.name))).slice(0, 5);
   const [activeRecordId, setActiveRecordId] = useState<number | null>(null);
 
+  // Загружаем задачи
+  const { data: tasks = [] } = useQuery({ queryKey: ['tasks'], queryFn: getTasks });
+  
+  // Берем последние 5 уникальных задач
+  const recentTasks = Array.from(new Set(tasks.map(t => t.name))).slice(0, 5);
+
+  // Тиканье таймера
   useEffect(() => {
     let interval: ReturnType<typeof setInterval>;
     if (isRunning) {
@@ -33,15 +44,18 @@ export function TimerPanel() {
     return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   };
 
+  // --- МУТАЦИИ ---
   const startMutation = useMutation({
     mutationFn: async (name: string) => {
+      // 1. Создаем задачу (пока без привязки к проекту, так как в модалке создания задачи проекта нет)
       const task = await createTask({ name, start: new Date().toISOString(), end: null });
+      // 2. Создаем запись времени
       const record = await startRecord(task.id);
       return { task, record };
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
-      queryClient.invalidateQueries({ queryKey: ['records'] }); // <--- Обновили ключ
+      queryClient.invalidateQueries({ queryKey: ['records'] });
       setIsRunning(true);
       setElapsedSeconds(0);
       setActiveRecordId(data.record.id); 
@@ -52,23 +66,18 @@ export function TimerPanel() {
   const stopMutation = useMutation({
     mutationFn: (recordId: number) => stopRecord(recordId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['records'] }); // <--- Обновили ключ
+      queryClient.invalidateQueries({ queryKey: ['records'] });
       setIsRunning(false);
       setActiveRecordId(null);
       setActiveTaskId(null);
-      setSelectedTaskName(null);
+      handleReset(); // Сбрасываем выбранную задачу и цвет
     }
   });
 
+  // --- ОБРАБОТЧИКИ ---
   const handleStart = () => {
     if (!selectedTaskName) return;
-    startMutation.mutate(selectedTaskName, {
-      onSuccess: (createdTask) => {
-        setIsRunning(true);
-        setElapsedSeconds(0);
-        setActiveTaskId(createdTask.id);
-      }
-    });
+    startMutation.mutate(selectedTaskName);
   };
 
   const handleStop = () => {
@@ -78,28 +87,42 @@ export function TimerPanel() {
   const handleReset = () => {
     if (isRunning) return;
     setSelectedTaskName(null);
+    setSelectedProjectId(null);
     setElapsedSeconds(0);
   };
 
-  // Определяем состояние (1, 2 или 3)
+  const handleSelectTask = (taskName: string) => {
+    setSelectedTaskName(taskName);
+    // Находим задачу по имени, чтобы взять её project_id
+    const task = tasks.find(t => t.name === taskName);
+    setSelectedProjectId(task?.project_id || null);
+    setIsDropdownOpen(false);
+  };
+
+  // --- ЛОГИКА ЦВЕТОВ ---
   const state = isRunning ? 3 : (selectedTaskName ? 2 : 1);
 
-  // Выбираем переменные цвета в зависимости от состояния
-  let cardBgVar, inputBgVar;
+  // Определяем базовый цвет проекта (или фиолетовый, если проекта нет)
+  const projectColor = selectedProjectId 
+    ? projects.find(p => p.id === selectedProjectId)?.color || 'var(--color-accent)'
+    : 'var(--color-accent)';
+
+  // Вычисляем цвет фона карточки
+  let cardBgColor = 'var(--color-bg-panel)'; 
   if (state === 3) {
-    cardBgVar = 'var(--timer-bg-running)';
-    inputBgVar = 'var(--timer-input-bg-running)';
+    cardBgColor = hexToRgba(projectColor, 0.8); // Яркий
   } else if (state === 2) {
-    cardBgVar = 'var(--timer-bg-selected)';
-    inputBgVar = 'var(--timer-input-bg-selected)';
-  } else {
-    cardBgVar = 'var(--timer-bg-idle)';
-    inputBgVar = 'var(--timer-input-bg-idle)';
+    cardBgColor = hexToRgba(projectColor, 0.3); // Бледный
   }
+
+  // Цвет поля ввода (должен быть чуть светлее/темнее фона)
+  let inputBgColor = 'var(--color-bg-input)';
+  if (state === 3) inputBgColor = hexToRgba(projectColor, 0.9);
+  if (state === 2) inputBgColor = hexToRgba(projectColor, 0.4);
 
   return (
     <div style={{
-      background: cardBgVar,
+      background: cardBgColor,
       border: '3px solid var(--color-accent-muted)',
       borderRadius: '12px',
       padding: '1.5rem',
@@ -124,7 +147,7 @@ export function TimerPanel() {
           }
         }}
         style={{
-          background: inputBgVar,
+          background: inputBgColor,
           border: '1px solid var(--color-border)',
           borderRadius: '8px',
           padding: '0.75rem',
@@ -138,7 +161,7 @@ export function TimerPanel() {
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           {selectedTaskName && (
-            <span style={{ width: 10, height: 10, borderRadius: '50%', background: 'var(--color-accent)' }} />
+            <span style={{ width: 10, height: 10, borderRadius: '50%', background: projectColor }} />
           )}
           <span>{selectedTaskName || 'Новая задача'}</span>
         </div>
@@ -153,7 +176,7 @@ export function TimerPanel() {
         <div style={{
           position: 'absolute',
           top: '4.2rem', left: '1.5rem', right: '1.5rem',
-          background: 'var(--color-bg-input)', // Оставляем базовый темный фон для списка
+          background: 'var(--color-bg-input)',
           border: '1px solid var(--color-border)',
           borderRadius: '8px',
           zIndex: 10,
@@ -167,10 +190,7 @@ export function TimerPanel() {
           {recentTasks.map(taskName => (
             <div 
               key={taskName}
-              onClick={() => {
-                setSelectedTaskName(taskName);
-                setIsDropdownOpen(false);
-              }}
+              onClick={() => handleSelectTask(taskName)}
               style={{ padding: '0.5rem 1rem', cursor: 'pointer', borderBottom: '1px solid var(--color-border)' }}
             >
               {taskName}
@@ -180,9 +200,8 @@ export function TimerPanel() {
             onClick={() => {
               const newName = prompt('Введите название новой задачи:');
               if (newName) {
-                setSelectedTaskName(newName);
+                handleSelectTask(newName);
               }
-              setIsDropdownOpen(false);
             }}
             style={{ padding: '0.5rem 1rem', cursor: 'pointer', color: 'var(--color-accent)' }}
           >
@@ -208,16 +227,14 @@ export function TimerPanel() {
 
       {/* КНОПКИ УПРАВЛЕНИЯ */}
       <div style={{ 
-        flex: 1,                 // Занимает всё оставшееся место по центру
+        flex: 1,
         display: 'flex', 
         alignItems: 'center',
         justifyContent: 'center', 
         paddingBottom: '0.5rem' 
       }}>
-        {/*состояние 1*/}
         {state === 1 && <div />}
 
-        {/* Кнопка Старт (состояние 2) */}
         {state === 2 && (
           <button
             onClick={handleStart}
@@ -233,7 +250,6 @@ export function TimerPanel() {
           </button>
         )}
 
-        {/* Кнопка Стоп (состояние 3) */}
         {state === 3 && (
           <button
             onClick={handleStop}
