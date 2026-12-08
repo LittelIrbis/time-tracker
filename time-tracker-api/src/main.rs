@@ -13,6 +13,7 @@ mod app;
 mod projects;
 mod tags;
 mod records;
+mod stats;
 
 use tasks::list::list_tasks;
 use tasks::create::create_task;
@@ -26,6 +27,7 @@ use tags::list::list_tags;
 use tags::create::create_tag;
 use tags::update::update_tag;
 use tags::delete::delete_tag;
+use stats::get::get_stats;
 use app::state::AppState;
 
 
@@ -54,6 +56,9 @@ fn create_router(app_state: Arc<AppState>) -> Router {
         .route("/records/list", routing::get(records::list::list_records))
         .route("/records/create", routing::post(records::create::create_record))
         .route("/records/stop", routing::post(records::stop::stop_record))
+
+        .route("/stats/get", routing::get(get_stats))
+
         .with_state(app_state)
 }
 

@@ -12,6 +12,7 @@ pub enum OperationResultStatus {
     Ok,
     Error,
     NotFound,
+    BadRequest,
 }
 
 #[derive(Serialize)]
