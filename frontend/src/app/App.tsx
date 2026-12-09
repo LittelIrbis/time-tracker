@@ -7,32 +7,36 @@ import { TasksPage } from '../pages/TasksPage';
 import { ProjectsPage } from '../pages/ProjectsPage';
 import { SettingsPage } from '../pages/SettingsPage';
 import { TagsPage } from '../pages/TagsPage';
+import { RecordsPage } from '../pages/RecordsPage';
+import { TimerProvider } from '../features/timer/TimerContext';
 
 
 function App() {
   const [isCollapsed, setIsCollapsed] = useState(false);
 
   return (
-    <BrowserRouter>
-      <div style={{ display: 'flex', height: '100vh', background: 'var(--color-bg-main)' }}>
-        
-        <Sidebar isCollapsed={isCollapsed} onToggle={() => setIsCollapsed(!isCollapsed)} />
+     <TimerProvider>
+      <BrowserRouter>
+        <div style={{ display: 'flex', height: '100vh', background: 'var(--color-bg-main)' }}>
+          
+          <Sidebar isCollapsed={isCollapsed} onToggle={() => setIsCollapsed(!isCollapsed)} />
 
-        {/* Убрали padding и overflow у main, так как теперь Layout управляет этим */}
-        <main style={{ flex: 1, overflow: 'hidden' }}>
-          <Routes>
-            <Route path="/" element={<Navigate to="/dashboard" replace />} />
-            <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/statistics" element={<StatisticsPage />} />
-            <Route path="/tasks" element={<TasksPage />} />
-            <Route path="/projects" element={<ProjectsPage />} />
-            <Route path="/settings" element={<SettingsPage />} />
-            <Route path="/tags" element={<TagsPage />} />
-          </Routes>
-        </main>
+          <main style={{ flex: 1, overflow: 'hidden' }}>
+            <Routes>
+              <Route path="/" element={<Navigate to="/dashboard" replace />} />
+              <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/statistics" element={<StatisticsPage />} />
+              <Route path="/tasks" element={<TasksPage />} />
+              <Route path="/projects" element={<ProjectsPage />} />
+              <Route path="/settings" element={<SettingsPage />} />
+              <Route path="/tags" element={<TagsPage />} />
+              <Route path="/records" element={<RecordsPage />} />
+            </Routes>
+          </main>
 
-      </div>
-    </BrowserRouter>
+        </div>
+      </BrowserRouter>
+    </TimerProvider>
   );
 }
 

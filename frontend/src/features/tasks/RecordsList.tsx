@@ -1,3 +1,4 @@
+import { useState } from 'react'; // <--- Добавили useState
 import { useQuery } from '@tanstack/react-query';
 import { getRecords } from '../../shared/api/records';
 import { getTasks } from '../../shared/api/tasks';
@@ -5,8 +6,13 @@ import { getProjects } from '../../shared/api/projects';
 import { getDayLabel } from '../../shared/utils/time';
 import { format } from 'date-fns';
 import { ru } from 'date-fns/locale';
+import { RecordDetailsModal } from '../records/RecordDetailsModal'; // <--- Импортируем модалку
+import type { Record as RecordItem } from '../../shared/types/api';
 
 export function RecordsList() {
+  // Добавляем состояние для выбранной записи
+  const [selectedRecord, setSelectedRecord] = useState<RecordItem | null>(null);
+
   const { data: records = [], isLoading: isLoadingRecords } = useQuery({ 
     queryKey: ['records'], 
     queryFn: getRecords 
@@ -64,8 +70,6 @@ export function RecordsList() {
       display: 'flex',
       flexDirection: 'column',
       overflow: 'hidden',
-      
-      // --- ВОТ ЭТИ ДВЕ СТРОЧКИ ВОЗВРАЩАЮТ СКРОЛЛ ---
       height: '100%',      
       minHeight: '200px',
       width: '100%',
@@ -78,7 +82,7 @@ export function RecordsList() {
         display: 'flex', 
         justifyContent: 'space-between', 
         alignItems: 'center',
-        flexShrink: 0 // <--- Шапка не сжимается
+        flexShrink: 0
       }}>
         <h2 style={{ margin: 0, color: '#fff', fontSize: '1.2rem' }}>
           Записи
@@ -88,8 +92,8 @@ export function RecordsList() {
       {/* СПИСОК (СКРОЛЛ) */}
       <div style={{ 
         overflowY: 'auto', 
-        flex: 1,        // <--- Занимает все оставшееся место
-        minHeight: 0,   // <--- Разрешает сжиматься (важно для скролла)
+        flex: 1,        
+        minHeight: 0,   
         scrollbarColor: 'var(--color-border) transparent',
         scrollbarWidth: 'thin'
       }}>
@@ -121,15 +125,23 @@ export function RecordsList() {
                   const taskInfo = getTaskInfo(record.task_id);
 
                   return (
-                    <div key={record.id} style={{
-                      display: 'grid',
-                      gridTemplateColumns: '80px 1fr auto',
-                      alignItems: 'center',
-                      padding: '0.75rem 1rem',
-                      borderBottom: '1px solid var(--color-border)',
-                      gap: '1rem',
-                      fontSize: '0.95rem',
-                    }}>
+                    <div 
+                      key={record.id} 
+                      onClick={() => setSelectedRecord(record)} // <--- ДОБАВИЛИ ОТКРЫТИЕ МОДАЛКИ
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: '80px 1fr auto',
+                        alignItems: 'center',
+                        padding: '0.75rem 1rem',
+                        borderBottom: '1px solid var(--color-border)',
+                        gap: '1rem',
+                        fontSize: '0.95rem',
+                        cursor: 'pointer', // <--- Курсор-рука
+                        transition: 'background 0.2s'
+                      }}
+                      onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.02)'}
+                      onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                    >
                       <span style={{ color: 'var(--color-text-muted)' }}>
                         {format(new Date(record.start_time), 'HH:mm', { locale: ru })}
                       </span>
@@ -163,6 +175,18 @@ export function RecordsList() {
           </div>
         )}
       </div>
+
+      {/* МОДАЛЬНОЕ ОКНО (ДОБАВИЛИ В КОНЕЦ) */}
+      <RecordDetailsModal
+        record={selectedRecord}
+        task={selectedRecord ? tasks.find(t => t.id === selectedRecord.task_id) : undefined}
+        project={
+          selectedRecord 
+            ? projects.find(p => p.id === tasks.find(t => t.id === selectedRecord.task_id)?.project_id) 
+            : undefined
+        }
+        onClose={() => setSelectedRecord(null)}
+      />
     </div>
   );
 }

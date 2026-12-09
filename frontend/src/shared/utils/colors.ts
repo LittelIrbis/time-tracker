@@ -1,4 +1,4 @@
-// HEX (#7c4dff) -> RGBA с заданной прозрачностью (например, 0.5)
+// HEX -> RGBA с заданной прозрачностью
 export function hexToRgba(hex: string, alpha: number = 1): string {
     
   if (!hex) return `rgba(136, 136, 136, ${alpha})`;

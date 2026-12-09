@@ -15,3 +15,16 @@ export async function stopRecord(id: number): Promise<Record> {
   const { data } = await api.post<Record>('/records/stop', { id });
   return data;
 }
+
+export async function updateRecord(payload: { 
+  id: number; 
+  start_time?: string; 
+  end_time?: string | null 
+}): Promise<Record> {
+  const { data } = await api.post<Record>('/records/update', payload);
+  return data;
+}
+
+export async function deleteRecord(id: number): Promise<void> {
+  await api.post('/records/delete', { id });
+}

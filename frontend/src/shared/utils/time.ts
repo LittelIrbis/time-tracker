@@ -2,7 +2,7 @@ import { format, differenceInSeconds, isToday, isYesterday } from 'date-fns';
 import { ru } from 'date-fns/locale';
 
 
-//Форматирует ISO-дату в читаемый вид
+//Форматирует ISO-дату
 export function formatTime(isoString: string): string {
   const date = new Date(isoString);
 
@@ -12,7 +12,6 @@ export function formatTime(isoString: string): string {
 
   return format(date, 'dd MMM, HH:mm', { locale: ru });
 }
-
 
 // Длительность между start и end/now
 export function formatDuration(startIso: string, endIso: string | null): string {
@@ -35,7 +34,7 @@ export function formatDuration(startIso: string, endIso: string | null): string 
 }
 
 
-// Заголовок для группировки по дням: "Сегодня", "Вчера" или "05 ноября".
+// Заголовок для группировки по дням
 export function getDayLabel(isoString: string): string {
   const date = new Date(isoString);
   
@@ -69,7 +68,7 @@ export function getTodayTotalSeconds(tasks: { start: string; end: string | null 
   return total;
 }
 
-// Cекунды в строку
+// Cекунды -> строка
 export function formatTotalDuration(totalSeconds: number): string {
   const hours = Math.floor(totalSeconds / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);

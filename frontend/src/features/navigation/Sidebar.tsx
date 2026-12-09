@@ -1,12 +1,12 @@
 import { NavLink } from 'react-router-dom';
 
-// 1. Добавляем интерфейс пропсов
+// интерфейс пропсов
 interface SidebarProps {
   isCollapsed: boolean;
   onToggle: () => void;
 }
 
-// 2. Принимаем пропсы в функции
+// пропсы в функции
 export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
   
   const linkStyle = ({ isActive }: { isActive: boolean }) => ({
@@ -26,7 +26,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
 
   return (
     <aside style={{
-      width: isCollapsed ? '60px' : '240px', // Динамическая ширина
+      width: isCollapsed ? '60px' : '240px',
       background: 'var(--color-bg-panel)',
       borderRight: '1px solid var(--color-border)',
       padding: isCollapsed ? '1.5rem 0.5rem' : '1.5rem',
@@ -49,30 +49,42 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
       </h1>
 
       <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', flex: 1 }}>
+
         <NavLink to="/dashboard" style={linkStyle}>
           <span style={{ fontSize: '1.2rem' }}>o</span>
           {!isCollapsed && <span style={{ marginLeft: '0.75rem' }}>Главная</span>}
         </NavLink>
+
         <NavLink to="/statistics" style={linkStyle}>
           <span style={{ fontSize: '1.2rem' }}>o</span>
           {!isCollapsed && <span style={{ marginLeft: '0.75rem' }}>Статистика</span>}
         </NavLink>
+
+        <NavLink to="/records" style={linkStyle}>
+          <span style={{ fontSize: '1.2rem' }}>o</span>
+          {!isCollapsed && <span style={{ marginLeft: '0.75rem' }}>Записи</span>}
+        </NavLink>
+
         <NavLink to="/tasks" style={linkStyle}>
           <span style={{ fontSize: '1.2rem' }}>o</span>
           {!isCollapsed && <span style={{ marginLeft: '0.75rem' }}>Задачи</span>}
         </NavLink>
+
         <NavLink to="/projects" style={linkStyle}>
           <span style={{ fontSize: '1.2rem' }}>o</span>
           {!isCollapsed && <span style={{ marginLeft: '0.75rem' }}>Проекты</span>}
         </NavLink>
+
         <NavLink to="/tags" style={linkStyle}>
           <span style={{ fontSize: '1.2rem' }}>o</span>
           {!isCollapsed && <span style={{ marginLeft: '0.75rem' }}>Теги</span>}
         </NavLink>
+
         <NavLink to="/settings" style={linkStyle}>
           <span style={{ fontSize: '1.2rem' }}>o</span>
           {!isCollapsed && <span style={{ marginLeft: '0.75rem' }}>Настройки</span>}
         </NavLink>
+        
       </nav>
 
       {/* Кнопка свернуть/развернуть */}
@@ -80,7 +92,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
         onClick={onToggle}
         style={{
           background: 'transparent',
-          border: '1px solid var(--color-border)',
+          border: '0px',
           color: 'var(--color-text-main)',
           padding: '0.5rem',
           borderRadius: '8px',

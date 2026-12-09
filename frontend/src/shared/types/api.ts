@@ -1,9 +1,19 @@
 // Task =========================================
+// export interface Task {
+//   id: number;
+//   name: string;
+//   start: string;
+//   end: string | null;
+// }
+
 export interface Task {
   id: number;
   name: string;
   start: string;
   end: string | null;
+  project_id: number | null;
+  planned_until: string | null;
+  is_completed: boolean;
 }
 
 export interface CreateTaskPayload {
@@ -21,15 +31,6 @@ export interface UpdateTaskResult {
   task: Task | null;
 }
 
-export interface Task {
-  id: number;
-  name: string;
-  start: string;
-  end: string | null;
-  project_id: number | null;
-  planned_until: string | null;
-  is_completed: boolean;
-}
 
 // Project ======================================
 export interface Project {
@@ -46,21 +47,25 @@ export interface CreateProjectPayload {
   color?: string | null;
   default_deadline?: string | null;
 }
-export interface Project {
-  id: number;
-  name: string;
-  description: string | null;
-  color: string;
-  default_deadline: string | null;
-  created_at: string;
-}
+// export interface Project {
+//   id: number;
+//   name: string;
+//   description: string | null;
+//   color: string;
+//   default_deadline: string | null;
+//   created_at: string;
+// }
 
+
+// Tag =========================================
 export interface Tag {
   id: number;
   name: string;
   color: string;
 }
 
+
+// Record =========================================
 export interface Record {
   id: number;
   task_id: number;
@@ -69,13 +74,13 @@ export interface Record {
 }
 
 
-// Stats ==================================
+// Statistic =========================================
 export type StatsPeriod = 'DAY' | 'WEEK' | 'MONTH' | 'YEAR';
 export type StatsGroupBy = 'PROJECTS' | 'TASKS' | 'TAGS';
 
 export interface StatsObjectValue {
   name: string;
-  value: number; // в часах
+  value: number;
 }
 
 export interface StatsTotal extends StatsObjectValue {
@@ -83,7 +88,7 @@ export interface StatsTotal extends StatsObjectValue {
 }
 
 export interface StatsTimeline {
-  date: string; // ISO формат даты от бэкенда
+  date: string;
   objects: StatsObjectValue[];
 }
 

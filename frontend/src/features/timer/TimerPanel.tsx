@@ -1,41 +1,41 @@
 import { useState, useEffect } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getTasks, createTask } from '../../shared/api/tasks';
-import { startRecord, stopRecord } from '../../shared/api/records';
+import { useQuery } from '@tanstack/react-query';
+
+import { useTimer } from './TimerContext'; // <--- Импортируем контекст
+import { getTasks } from '../../shared/api/tasks';
+import { hexToRgba } from '../../shared/utils/colors';
 import type { Project } from '../../shared/types/api';
-import { hexToRgba } from '../../shared/utils/colors'; // Убедись, что утилита создана
 
 interface TimerPanelProps {
   projects: Project[];
 }
 
 export function TimerPanel({ projects }: TimerPanelProps) {
-  const queryClient = useQueryClient();
+  // 1. Берем состояние и экшены из глобального контекста
+  const { isRunning, elapsedSeconds, activeTaskName, startTimer, stopTimer } = useTimer();
   
+  const { data: tasks = [] } = useQuery({ queryKey: ['tasks'], queryFn: getTasks });
+  
+  // 2. Локальное состояние для UI (выбор задачи, открыт ли список)
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [selectedTaskName, setSelectedTaskName] = useState<string | null>(null);
   const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
-  const [isRunning, setIsRunning] = useState(false);
-  const [elapsedSeconds, setElapsedSeconds] = useState(0);
-  const [activeTaskId, setActiveTaskId] = useState<number | null>(null);
-  const [activeRecordId, setActiveRecordId] = useState<number | null>(null);
+  const [isNewTask, setIsNewTask] = useState(false);
 
-  // Загружаем задачи
-  const { data: tasks = [] } = useQuery({ queryKey: ['tasks'], queryFn: getTasks });
-  
-  // Берем последние 5 уникальных задач
-  const recentTasks = Array.from(new Set(tasks.map(t => t.name))).slice(0, 5);
-
-  // Тиканье таймера
-  useEffect(() => {
-    let interval: ReturnType<typeof setInterval>;
-    if (isRunning) {
-      interval = setInterval(() => {
-        setElapsedSeconds(prev => prev + 1);
-      }, 1000);
+  // 3. Синхронизация: если таймер запущен глобально, показываем его задачу
+    useEffect(() => {
+    if (isRunning && activeTaskName) {
+      setSelectedTaskName(activeTaskName);
+      
+      // Находим задачу по имени, чтобы восстановить её project_id
+      const task = tasks.find(t => t.name === activeTaskName);
+      if (task) {
+        setSelectedProjectId(task.project_id);
+      }
     }
-    return () => clearInterval(interval);
-  }, [isRunning]);
+  }, [isRunning, activeTaskName, tasks]); // <--- Добавили tasks в зависимости
+
+  const recentTasks = Array.from(new Set(tasks.map(t => t.name))).slice(0, 5);
 
   const formatTime = (totalSeconds: number) => {
     const h = Math.floor(totalSeconds / 3600);
@@ -44,78 +44,42 @@ export function TimerPanel({ projects }: TimerPanelProps) {
     return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   };
 
-  // --- МУТАЦИИ ---
-  const startMutation = useMutation({
-    mutationFn: async (name: string) => {
-      // 1. Создаем задачу (пока без привязки к проекту, так как в модалке создания задачи проекта нет)
-      const task = await createTask({ name, start: new Date().toISOString(), end: null });
-      // 2. Создаем запись времени
-      const record = await startRecord(task.id);
-      return { task, record };
-    },
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ['tasks'] });
-      queryClient.invalidateQueries({ queryKey: ['records'] });
-      setIsRunning(true);
-      setElapsedSeconds(0);
-      setActiveRecordId(data.record.id); 
-      setActiveTaskId(data.task.id);
-    }
-  });
-
-  const stopMutation = useMutation({
-    mutationFn: (recordId: number) => stopRecord(recordId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['records'] });
-      setIsRunning(false);
-      setActiveRecordId(null);
-      setActiveTaskId(null);
-      handleReset(); // Сбрасываем выбранную задачу и цвет
-    }
-  });
-
   // --- ОБРАБОТЧИКИ ---
   const handleStart = () => {
     if (!selectedTaskName) return;
-    startMutation.mutate(selectedTaskName);
+    startTimer(selectedTaskName, isNewTask);
   };
 
   const handleStop = () => {
-    if (activeRecordId) stopMutation.mutate(activeRecordId);
+    stopTimer();
   };
 
   const handleReset = () => {
     if (isRunning) return;
     setSelectedTaskName(null);
     setSelectedProjectId(null);
-    setElapsedSeconds(0);
+    setIsNewTask(false);
   };
 
   const handleSelectTask = (taskName: string) => {
     setSelectedTaskName(taskName);
-    // Находим задачу по имени, чтобы взять её project_id
     const task = tasks.find(t => t.name === taskName);
     setSelectedProjectId(task?.project_id || null);
+    setIsNewTask(false);
     setIsDropdownOpen(false);
   };
 
   // --- ЛОГИКА ЦВЕТОВ ---
   const state = isRunning ? 3 : (selectedTaskName ? 2 : 1);
 
-  // Определяем базовый цвет проекта (или фиолетовый, если проекта нет)
   const projectColor = selectedProjectId 
     ? projects.find(p => p.id === selectedProjectId)?.color || 'var(--color-accent)'
     : 'var(--color-accent)';
 
-  // Вычисляем цвет фона карточки
   let cardBgColor = 'var(--color-bg-panel)'; 
-  if (state === 3) {
-    cardBgColor = hexToRgba(projectColor, 0.8); // Яркий
-  } else if (state === 2) {
-    cardBgColor = hexToRgba(projectColor, 0.3); // Бледный
-  }
+  if (state === 3) cardBgColor = hexToRgba(projectColor, 0.8);
+  else if (state === 2) cardBgColor = hexToRgba(projectColor, 0.3);
 
-  // Цвет поля ввода (должен быть чуть светлее/темнее фона)
   let inputBgColor = 'var(--color-bg-input)';
   if (state === 3) inputBgColor = hexToRgba(projectColor, 0.9);
   if (state === 2) inputBgColor = hexToRgba(projectColor, 0.4);
@@ -200,8 +164,10 @@ export function TimerPanel({ projects }: TimerPanelProps) {
             onClick={() => {
               const newName = prompt('Введите название новой задачи:');
               if (newName) {
-                handleSelectTask(newName);
+                setSelectedTaskName(newName);
+                setIsNewTask(true);
               }
+              setIsDropdownOpen(false);
             }}
             style={{ padding: '0.5rem 1rem', cursor: 'pointer', color: 'var(--color-accent)' }}
           >
@@ -238,7 +204,6 @@ export function TimerPanel({ projects }: TimerPanelProps) {
         {state === 2 && (
           <button
             onClick={handleStart}
-            disabled={startMutation.isPending}
             style={{
               width: '80px', height: '80px', borderRadius: '50%',
               background: 'var(--color-accent)', border: 'none',
@@ -246,7 +211,7 @@ export function TimerPanel({ projects }: TimerPanelProps) {
               display: 'flex', alignItems: 'center', justifyContent: 'center'
             }}
           >
-            {startMutation.isPending ? '⏳' : '▶'}
+            ▶
           </button>
         )}
 

@@ -13,18 +13,18 @@ body {
 
 
 ::-webkit-scrollbar {
-  width: 8px; /* Ширина ползунка */
+  width: 15px; /* Ширина ползунка */
 }
 
 ::-webkit-scrollbar-track {
-  background: transparent; /* Фон дорожки (прозрачный) */
+  background: transparent; /* Фон дорожки */
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: var(--color-border); /* Цвет ползунка (тёмно-серый) */
+  background-color: var(--color-border); /* Цвет ползунка*/
   border-radius: 10px; /* Скругление */
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: var(--color-text-muted); /* Чуть светлее при наведении */
+  background-color: var(--color-text-muted); /*цвет при наведении */
 }

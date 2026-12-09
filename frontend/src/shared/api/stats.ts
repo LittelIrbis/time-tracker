@@ -8,7 +8,6 @@ export async function getStats(
   tag_id_filter?: number | null
 ): Promise<StatsResult> {
   
-  // query параметры
   const params = new URLSearchParams({
     period,
     group_by,
