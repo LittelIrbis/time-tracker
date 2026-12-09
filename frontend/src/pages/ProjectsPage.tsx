@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getProjects } from '../shared/api/projects';
+import { getTasks } from '../shared/api/tasks'; // <--- ДОБАВИЛИ ИМПОРТ ЗАДАЧ
 import { CreateProjectModal } from '../features/projects/CreateProjectModal';
 import type { Project } from '../shared/types/api';
 import { Layout } from '../app/Layout';
@@ -11,13 +12,21 @@ export function ProjectsPage() {
   const [sortBy, setSortBy] = useState<'name' | 'created_at' | 'default_deadline'>('name');
   const [sortAsc, setSortAsc] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null); // Просмотр
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
   // Загружаем проекты
-  const { data: projects = [], isLoading } = useQuery({
+  const { data: projects = [], isLoading: isLoadingProjects } = useQuery({
     queryKey: ['projects'],
     queryFn: getProjects,
   });
+
+  // Загружаем ВСЕ задачи (они нужны для подсчета статистики)
+  const { data: allTasks = [], isLoading: isLoadingTasks } = useQuery({
+    queryKey: ['tasks'],
+    queryFn: getTasks,
+  });
+
+  const isLoading = isLoadingProjects || isLoadingTasks;
 
   // Логика сортировки
   const sortedProjects = useMemo(() => {
@@ -27,7 +36,6 @@ export function ProjectsPage() {
         valA = a.name.toLowerCase();
         valB = b.name.toLowerCase();
       } else {
-        // Для дат: если null, считаем как 0
         valA = a[sortBy] ? new Date(a[sortBy]!).getTime() : 0;
         valB = b[sortBy] ? new Date(b[sortBy]!).getTime() : 0;
       }
@@ -48,36 +56,24 @@ export function ProjectsPage() {
           
           {/* ПАНЕЛЬ ФИЛЬТРОВ И СОРТИРОВКИ */}
           <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-            {/* Кнопка направления сортировки */}
             <button
               onClick={() => setSortAsc(!sortAsc)}
               style={{
-                background: 'var(--color-bg-panel)',
-                border: '1px solid var(--color-border)',
-                color: 'var(--color-text-main)',
-                padding: '0.5rem 1rem',
-                borderRadius: '8px',
-                cursor: 'pointer',
-                fontSize: '1rem'
+                background: 'var(--color-bg-panel)', border: '1px solid var(--color-border)',
+                color: 'var(--color-text-main)', padding: '0.5rem 1rem',
+                borderRadius: '8px', cursor: 'pointer', fontSize: '1rem'
               }}
-              title="Изменить направление сортировки"
             >
               {sortAsc ? '↑' : '↓'}
             </button>
 
-            {/* Выпадающий список*/}
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
               style={{
-                background: 'var(--color-bg-panel)',
-                border: '1px solid var(--color-border)',
-                color: 'var(--color-text-main)',
-                padding: '0.5rem 1rem',
-                borderRadius: '8px',
-                cursor: 'pointer',
-                fontSize: '1rem',
-                outline: 'none'
+                background: 'var(--color-bg-panel)', border: '1px solid var(--color-border)',
+                color: 'var(--color-text-main)', padding: '0.5rem 1rem',
+                borderRadius: '8px', cursor: 'pointer', fontSize: '1rem', outline: 'none'
               }}
             >
               <option value="name">По названию</option>
@@ -124,44 +120,73 @@ export function ProjectsPage() {
             </div>
 
             {/* Рендер существующих проектов */}
-            {sortedProjects.map(project => (
-              <div 
-                key={project.id} 
-                onClick={() => setSelectedProject(project)} // <--- Открываем детали
-                style={{
-                  background: 'var(--color-bg-panel)',
-                  border: '1px solid var(--color-border)',
-                  borderRadius: '12px',
-                  overflow: 'hidden',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  minHeight: '200px',
-                  cursor: 'pointer',
-                  transition: 'transform 0.1s',
-                }}
-                onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-2px)'}
-                onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}
-              >
-                {/* Шапка карточки*/}
-                <div style={{
-                  background: project.color, // <--- Используем цвет проекта
-                  padding: '1rem 1.5rem',
-                  borderBottom: '1px solid var(--color-border)',
-                }}>
-                  <h3 style={{ margin: 0, color: '#fff', fontSize: '1.2rem' }}>
-                    {project.name}
-                  </h3>
+            {sortedProjects.map(project => {
+              // --- СЧИТАЕМ СТАТИСТИКУ ДЛЯ ЭТОГО ПРОЕКТА ---
+              const projectTasks = allTasks.filter(t => t.project_id === project.id);
+              const totalTasks = projectTasks.length;
+              const completedTasks = projectTasks.filter(t => t.is_completed).length;
+              const progressPercent = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+
+              return (
+                <div 
+                  key={project.id} 
+                  onClick={() => setSelectedProject(project)}
+                  style={{
+                    background: 'var(--color-bg-panel)',
+                    border: '1px solid var(--color-border)',
+                    borderRadius: '12px',
+                    overflow: 'hidden',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    minHeight: '200px',
+                    cursor: 'pointer',
+                    transition: 'transform 0.1s',
+                  }}
+                  onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-2px)'}
+                  onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}
+                >
+                  {/* Шапка карточки (цвет проекта) */}
+                  <div style={{
+                    background: project.color,
+                    padding: '1rem 1.5rem',
+                    borderBottom: '1px solid var(--color-border)',
+                  }}>
+                    <h3 style={{ margin: 0, color: '#fff', fontSize: '1.2rem' }}>
+                      {project.name}
+                    </h3>
+                  </div>
+                  
+                  {/* Тело карточки (статистика) */}
+                  <div style={{ padding: '1.5rem', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '0.75rem' }}>
+                    
+                    <div style={{ color: 'var(--color-text-main)', fontSize: '0.95rem' }}>
+                      Выполнено задач: <strong>{completedTasks}</strong> / {totalTasks}
+                    </div>
+
+                    {/* Шкала прогресса */}
+                    <div style={{ 
+                      width: '100%', 
+                      height: '8px', 
+                      background: 'var(--color-border)', 
+                      borderRadius: '4px', 
+                      overflow: 'hidden' 
+                    }}>
+                      <div style={{ 
+                        width: `${progressPercent}%`, 
+                        height: '100%', 
+                        background: project.color, 
+                        transition: 'width 0.3s' 
+                      }} />
+                    </div>
+
+                    <div style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem', textAlign: 'left' }}>
+                      {progressPercent}%
+                    </div>
+
+                  </div>
                 </div>
-                
-                {/* Тело карточки */}
-                <div style={{ padding: '1.5rem', flex: 1, display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                  <ul style={{ margin: 0, paddingLeft: '1.2rem', color: 'var(--color-text-main)', fontSize: '1.3rem' }}>
-                    Выполнено задач: 0/0
-                    Прогресс: 0%
-                  </ul>
-                </div>
-              </div>
-            ))}
+              );
+            })}
 
           </div>
         </div>

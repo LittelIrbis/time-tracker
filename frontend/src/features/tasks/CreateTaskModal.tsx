@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react'; // <--- Добавили useEffect
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createTask } from '../../shared/api/tasks';
 import { getProjects } from '../../shared/api/projects';
@@ -6,15 +6,24 @@ import { getProjects } from '../../shared/api/projects';
 interface CreateTaskModalProps {
   isOpen: boolean;
   onClose: () => void;
+  initialProjectId?: number | null; // <--- Добавили пропс
 }
 
-export function CreateTaskModal({ isOpen, onClose }: CreateTaskModalProps) {
+// <--- Добавили initialProjectId в параметры функции
+export function CreateTaskModal({ isOpen, onClose, initialProjectId }: CreateTaskModalProps) {
   const queryClient = useQueryClient();
   
   // Состояния формы
   const [name, setName] = useState('');
-  const [projectId, setProjectId] = useState<string>(''); // Храним как строку для селекта
   const [deadline, setDeadline] = useState('');
+  const [projectId, setProjectId] = useState<string>(initialProjectId ? String(initialProjectId) : '');
+
+  // Эффект для обновления projectId, если модалка открылась с новым initialProjectId
+  useEffect(() => {
+    if (isOpen) {
+      setProjectId(initialProjectId ? String(initialProjectId) : '');
+    }
+  }, [isOpen, initialProjectId]);
 
   // Загружаем проекты для выпадающего списка
   const { data: projects = [] } = useQuery({ queryKey: ['projects'], queryFn: getProjects });
@@ -23,6 +32,8 @@ export function CreateTaskModal({ isOpen, onClose }: CreateTaskModalProps) {
     mutationFn: createTask,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
+      queryClient.invalidateQueries({ queryKey: ['project-stats'] }); // Обновляем статистику проекта
+      
       // Очищаем форму
       setName('');
       setProjectId('');
@@ -131,7 +142,7 @@ export function CreateTaskModal({ isOpen, onClose }: CreateTaskModalProps) {
   );
 }
 
-// Вспомогательные стили, чтобы не дублировать код
+// Вспомогательные стили
 const labelStyle = { display: 'block', color: 'var(--color-text-muted)', marginBottom: '0.5rem', fontSize: '0.9rem' };
 const inputStyle = {
   width: '100%', padding: '0.75rem', background: 'var(--color-bg-input)',

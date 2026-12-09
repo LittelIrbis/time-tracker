@@ -28,7 +28,7 @@ pub async fn update_tag(
 ) -> Json<UpdateTagResult> {
 
     match sqlx::query_as::<_, Tag>(
-        "UPDATE tags SET name = COALESCE($2, name), color = COALESCE($3, color), \
+        "UPDATE tags SET name = COALESCE($2, name), color = COALESCE($3, color) \
         WHERE id = $1 RETURNING id, name, color"
     )
         .bind(update_tag.id)

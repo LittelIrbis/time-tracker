@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { updateRecord, deleteRecord } from '../../shared/api/records';
 import type { Record, Task, Project } from '../../shared/types/api';
+import { EditRecordModal } from './EditRecordModal';
 import { format } from 'date-fns';
 import { ru } from 'date-fns/locale';
 
@@ -18,6 +19,8 @@ export function RecordDetailsModal({ record, task, project, onClose }: RecordDet
   // Состояния для режима редактирования конкретных полей
   const [isEditingStart, setIsEditingStart] = useState(false);
   const [isEditingEnd, setIsEditingEnd] = useState(false);
+
+  const [isEditing, setIsEditing] = useState(false);
   
   // Локальные состояния для значений полей
   const [startValue, setStartValue] = useState('');
@@ -63,9 +66,7 @@ export function RecordDetailsModal({ record, task, project, onClose }: RecordDet
   };
 
   const handleDelete = () => {
-    if (window.confirm('Вы уверены, что хотите удалить эту запись?')) {
       deleteMutation.mutate(record.id);
-    }
   };
 
   return (
@@ -85,6 +86,7 @@ export function RecordDetailsModal({ record, task, project, onClose }: RecordDet
             <h2 style={{ margin: '0 0 0.5rem 0', color: 'var(--color-text-main)' }}>
               {task?.name || 'Неизвестная задача'}
             </h2>
+
             {project && (
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--color-text-muted)', fontSize: '0.9rem' }}>
                 <span style={{ width: 10, height: 10, borderRadius: '50%', background: project.color }} />
@@ -167,12 +169,22 @@ export function RecordDetailsModal({ record, task, project, onClose }: RecordDet
           <button onClick={handleDelete} disabled={deleteMutation.isPending} style={{ ...btnSecondaryStyle, borderColor: 'var(--color-danger)', color: 'var(--color-danger)' }}>
             {deleteMutation.isPending ? 'Удаление...' : 'Удалить запись'}
           </button>
-          <button onClick={onClose} style={{ ...btnSecondaryStyle, background: 'var(--color-accent)', border: 'none', color: '#fff' }}>
-            Закрыть
+          
+          {/* Добавляем кнопку редактирования */}
+          <button onClick={() => setIsEditing(true)} style={{ ...btnSecondaryStyle, background: 'var(--color-accent)', border: 'none', color: '#fff' }}>
+            Редактировать
           </button>
-        </div>
+      </div>
 
       </div>
+
+       {isEditing && (
+        <EditRecordModal 
+          record={record} 
+          onClose={() => setIsEditing(false)} 
+        />
+      )}
+      
     </div>
   );
 }
@@ -183,10 +195,12 @@ const inputStyle = {
   color: 'var(--color-text-main)', padding: '0.5rem', borderRadius: '6px',
   outline: 'none', colorScheme: 'dark' as const
 };
+
 const smallBtnStyle = {
   background: 'var(--color-accent)', border: 'none', color: '#fff',
   borderRadius: '6px', padding: '0 0.75rem', cursor: 'pointer', fontWeight: 'bold'
 };
+
 const iconBtnStyle = {
   background: 'transparent', border: '1px solid var(--color-border)',
   color: 'var(--color-text-muted)', borderRadius: '4px', cursor: 'pointer',

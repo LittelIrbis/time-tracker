@@ -64,6 +64,11 @@ export interface Tag {
   color: string;
 }
 
+export interface UpdateTagResult {
+  operation_result: { status: 'Ok' | 'Error' | 'NotFound' };
+  tag: Tag | null;
+}
+
 
 // Record =========================================
 export interface Record {

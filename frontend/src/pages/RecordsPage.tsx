@@ -1,19 +1,28 @@
 import { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
+
 import { getRecords } from '../shared/api/records';
 import { getTasks } from '../shared/api/tasks';
 import { getProjects } from '../shared/api/projects';
+import { RecordDetailsModal } from '../features/records/RecordDetailsModal';
+import type { Record } from '../shared/types/api';
+import { CreateRecordModal } from '../features/records/CreateRecordModal';
+import { EditRecordModal } from '../features/records/EditRecordModal';
+import type { Record as RecordItem } from '../shared/types/api';
+
 import { Layout } from '../app/Layout';
 import { format, isToday, isTomorrow, isThisWeek, isThisMonth } from 'date-fns';
 import { ru } from 'date-fns/locale';
-import { RecordDetailsModal } from '../features/records/RecordDetailsModal';
-import type { Record } from '../shared/types/api';
+
 
 export function RecordsPage() {
   // Состояния фильтров
   const [sortAsc, setSortAsc] = useState(false); // По умолчанию новые сверху
   const [dateRange, setDateRange] = useState<'all' | 'today' | 'tomorrow' | 'week' | 'month'>('all');
   const [projectFilter, setProjectFilter] = useState<number | 'all'>('all');
+
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [editingRecord, setEditingRecord] = useState<RecordItem | null>(null);
 
   const [selectedRecord, setSelectedRecord] = useState<Record | null>(null);
 
@@ -117,6 +126,36 @@ export function RecordsPage() {
           </select>
         </div>
 
+        {/* Карточка "Новая запись" */}
+        <div 
+          onClick={() => setIsCreateOpen(true)}
+          style={{
+            background: 'transparent',
+            border: '2px dashed var(--color-accent-muted)',
+            borderRadius: '8px',
+            padding: '2rem',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '1rem',
+            transition: 'background 0.2s',
+            marginBottom: '0.5rem'
+          }}
+          onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(124, 77, 255, 0.05)'}
+          onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+        >
+          <div style={{
+            width: '32px', height: '32px',
+            borderRadius: '6px',
+            border: '2px solid var(--color-accent)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            color: 'var(--color-accent)', fontSize: '1.2rem'
+          }}>
+            +
+          </div>
+          <span style={{ color: 'var(--color-text-main)', fontSize: '1.1rem' }}>Новая запись</span>
+        </div>
+
         {/* СПИСОК ЗАПИСЕЙ */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
           
@@ -214,6 +253,9 @@ export function RecordsPage() {
         }
         onClose={() => setSelectedRecord(null)}
       />
+
+      <CreateRecordModal isOpen={isCreateOpen} onClose={() => setIsCreateOpen(false)} />
+      <EditRecordModal record={editingRecord} onClose={() => setEditingRecord(null)} />
 
     </Layout>
   );

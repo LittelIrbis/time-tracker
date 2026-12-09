@@ -22,7 +22,7 @@ export function TasksPage() {
   const { data: tasks = [], isLoading: isLoadingTasks } = useQuery({ queryKey: ['tasks'], queryFn: getTasks });
   const { data: projects = [], isLoading: isLoadingProjects } = useQuery({ queryKey: ['projects'], queryFn: getProjects });
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [statusFilter, setStatusFilter] = useState<'all' | 'planned' | 'completed'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'planned' | 'completed'>('planned');
 
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
 

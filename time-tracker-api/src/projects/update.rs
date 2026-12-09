@@ -1,7 +1,7 @@
 use std::sync::Arc;
-
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
+
 use axum::response::Json;
 use axum::extract::State;
 
@@ -31,9 +31,13 @@ pub async fn update_project(
 ) -> Json<UpdateProjectResult> {
 
     match sqlx::query_as::<_, Project>(
-        "UPDATE projects SET name = COALESCE($2, name), color = COALESCE($3, color), \
-        default_deadline = COALESCE($4, default_deadline) description = COALESCE($4, description) \
-        WHERE id = $1 RETURNING id, name, color, default_deadline, description"
+        "UPDATE projects SET \
+         name = COALESCE($2, name), \
+         color = COALESCE($3, color), \
+         default_deadline = COALESCE($4, default_deadline), \
+         description = COALESCE($5, description) \
+         WHERE id = $1 \
+         RETURNING id, name, color, default_deadline, description"
     )
         .bind(update_project.id)
         .bind(update_project.new_name)
@@ -51,9 +55,11 @@ pub async fn update_project(
             operation_result: OperationResult { status: OperationResultStatus::NotFound },
             project: None,
         }),
-        Err(_) => Json(UpdateProjectResult {
-            operation_result: OperationResult { status: OperationResultStatus::Error },
-            project: None,
-        }),
+        Err(e) => {
+            Json(UpdateProjectResult {
+                operation_result: OperationResult { status: OperationResultStatus::Error },
+                project: None,
+            })
+        }
     }
 }

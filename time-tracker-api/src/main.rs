@@ -24,6 +24,7 @@ use projects::list::list_projects;
 use projects::create::create_project;
 use projects::update::update_project;
 use projects::delete::delete_project;
+use projects::stats::get_project_stats;
 
 use tags::list::list_tags;
 use tags::create::create_tag;
@@ -56,6 +57,7 @@ fn create_router(app_state: Arc<AppState>) -> Router {
         .route("/projects/create", routing::post(create_project))
         .route("/projects/update", routing::post(update_project))
         .route("/projects/delete", routing::post(delete_project))
+        .route("/projects/{id}/stats", routing::get(get_project_stats))
 
         .route("/tags/list", routing::get(list_tags))
         .route("/tags/create", routing::post(create_tag))
