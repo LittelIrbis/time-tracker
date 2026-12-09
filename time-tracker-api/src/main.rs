@@ -19,17 +19,23 @@ use tasks::list::list_tasks;
 use tasks::create::create_task;
 use tasks::update::update_task;
 use tasks::delete::delete_task;
+
 use projects::list::list_projects;
 use projects::create::create_project;
 use projects::update::update_project;
 use projects::delete::delete_project;
+
 use tags::list::list_tags;
 use tags::create::create_tag;
 use tags::update::update_tag;
 use tags::delete::delete_tag;
+
 use records::list::list_records;
 use records::create::create_record;
 use records::stop::stop_record;
+use records::update::update_record;
+use records::delete::delete_record;
+
 use stats::get::get_stats;
 use app::state::AppState;
 
@@ -59,6 +65,8 @@ fn create_router(app_state: Arc<AppState>) -> Router {
         .route("/records/list", routing::get(list_records))
         .route("/records/create", routing::post(create_record))
         .route("/records/stop", routing::post(stop_record))
+        .route("/records/update", routing::post(update_record))
+        .route("/records/delete", routing::post(delete_record))
 
         .route("/stats/get", routing::get(get_stats))
 
