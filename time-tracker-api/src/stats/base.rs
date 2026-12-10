@@ -33,10 +33,11 @@ pub struct StatsObjectValue {
     pub value: f64,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, sqlx::FromRow)]
 pub struct StatsTotal {
     pub color: String,
     #[serde(flatten)]
+    #[sqlx(flatten)]
     pub object_value: StatsObjectValue,
 }
 

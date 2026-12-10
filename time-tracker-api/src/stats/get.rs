@@ -67,16 +67,68 @@ pub async fn get_stats(
         None => None,
     };
 
+    let get_value_from_records = "\
+        ROUND(SUM(EXTRACT( \
+            EPOCH FROM records.end_time - records.start_time)) / 3600, 1 \
+        )::float8 AS value";
 
+    let period_filter_sql = " AND records.start_time < $2 AND records.end_time > $1";
 
-    // TODO: add implementation
-    let object_values = sqlx::query_as::<_, StatsObjectValue>(
-        "\
-        SELECT name, ROUND(EXTRACT(EPOCH FROM tasks.end - tasks.start) / 3600, 2) AS value \
-        FROM tasks \
-        WHERE tasks.end <> NULL \
-        "
-    )
+    let now = Utc::now();
+
+    let (period_start_time, period_end_time) = match period {
+        StatsPeriod::DAY => {
+            let end_time = now;
+            let start_time = end_time - chrono::Duration::days(1);
+
+            (start_time, end_time)
+        },
+        StatsPeriod::WEEK => {
+            let end_time = now;
+            let start_time = end_time - chrono::Duration::weeks(1);
+
+            (start_time, end_time)
+        },
+        StatsPeriod::MONTH => {
+            let end_time = now;
+            let start_time = end_time - chrono::Duration::days(30);
+
+            (start_time, end_time)
+        },
+        StatsPeriod::YEAR => {
+            let end_time = now;
+            let start_time = end_time - chrono::Duration::days(365);
+
+            (start_time, end_time)
+        },
+    };
+
+    let records_join = format!(" \
+        LEFT JOIN records ON records.task_id = tasks.id \
+        WHERE records.end_time IS NOT NULL{period_filter_sql}");
+
+    let total_object_values = sqlx::query_as::<_, StatsTotal>(match group_by {
+        StatsGroupBy::TASKS => format!("\
+            SELECT tasks.name, '#0000ff' AS color, {get_value_from_records} \
+            FROM tasks \
+            {records_join} \
+            GROUP BY tasks.id"),
+        StatsGroupBy::PROJECTS => format!("\
+            SELECT projects.name, projects.color, {get_value_from_records} \
+            FROM projects \
+            LEFT JOIN tasks ON tasks.project_id = projects.id \
+            {records_join} \
+            GROUP BY projects.id"),
+        StatsGroupBy::TAGS => format!("\
+            SELECT tags.name, tags.color, {get_value_from_records} \
+            FROM tags \
+            LEFT JOIN task_tags ON task_tags.tag_id = tags.id
+            LEFT JOIN tasks ON tasks.id = task_tags.task_id
+            {records_join} \
+            GROUP BY tags.id"),
+    }.as_str())
+        .bind(period_start_time)
+        .bind(period_end_time)
         .fetch_all(&state.db_pool)
         .await
         .unwrap();
@@ -90,18 +142,14 @@ pub async fn get_stats(
                 project_id_filter,
                 tag_id_filter,
             },
-            total: vec![
-                StatsTotal {
-                    color: String::from("#000000"),
-                    object_value: StatsObjectValue { name: String::from("plug"), value: 0.0 },
-                },
-            ],
+            total: total_object_values,
             timeline: vec![
+                // TODO: add implementation
                 StatsTimeline {
                     date: DateTime::parse_from_rfc3339(
                         "2026-10-05T13:18:16.480403+00:00",
                     ).unwrap().into(),
-                    objects: object_values,
+                    objects: vec![],
                 },
             ],
         }),
