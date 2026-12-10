@@ -55,11 +55,9 @@ pub async fn update_project(
             operation_result: OperationResult { status: OperationResultStatus::NotFound },
             project: None,
         }),
-        Err(e) => {
-            Json(UpdateProjectResult {
-                operation_result: OperationResult { status: OperationResultStatus::Error },
-                project: None,
-            })
-        }
+        Err(_) => Json(UpdateProjectResult {
+            operation_result: OperationResult { status: OperationResultStatus::Error },
+            project: None,
+        })
     }
 }
