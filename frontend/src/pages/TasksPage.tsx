@@ -1,16 +1,18 @@
 import { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
+
+import type { Task } from '../shared/types/api';
 import { getTasks } from '../shared/api/tasks';
-import { getProjects } from '../shared/api/projects';
-import { Layout } from '../app/Layout';
 import { CreateTaskModal } from '../features/tasks/CreateTaskModal';
+import { TaskDetailsModal } from '../features/tasks/TaskDetailsModal';
+import { updateTask } from '../shared/api/tasks';
+import { getProjects } from '../shared/api/projects';
+
+import { Layout } from '../app/Layout';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { format, differenceInDays, differenceInHours, isPast } from 'date-fns';
 import { ru } from 'date-fns/locale';
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { updateTask } from '../shared/api/tasks';
-import { TaskDetailsModal } from '../features/tasks/TaskDetailsModal';
-import type { Task, Project } from '../shared/types/api';
 
 export function TasksPage() {
 
@@ -41,7 +43,7 @@ export function TasksPage() {
       result = result.filter(t => t.project_id === projectFilter);
     }
 
-    // Фильтр по дате (дедлайну)
+    // Фильтр по дедлайну
     if (dateRange !== 'all') {
       const today = new Date(); today.setHours(0,0,0,0);
       const tomorrow = new Date(today); tomorrow.setDate(today.getDate() + 1);
@@ -53,7 +55,7 @@ export function TasksPage() {
         switch (dateRange) {
           case 'today': return taskDate.getTime() === today.getTime();
           case 'tomorrow': return taskDate.getTime() === tomorrow.getTime();
-          case 'overdue': return taskDate < today && !t.is_completed; // Просрочено, если в прошлом и не выполнено
+          case 'overdue': return taskDate < today && !t.is_completed;
           default: return true;
         }
       });
@@ -79,21 +81,23 @@ export function TasksPage() {
   }, [tasks, projectFilter, dateRange, sortType, sortAsc, statusFilter]);
 
   const getDeadlineInfo = (deadlineStr: string | null, isCompleted: boolean) => {
-    if (!deadlineStr) return <span style={{ color: 'var(--color-text-muted)' }}>Без дедлайна</span>;
+    if (!deadlineStr) return <span style={{ color: 'var(--color-text-muted)' }}>
+      Без дедлайна
+    </span>;
     
     const deadline = new Date(deadlineStr);
-    
+
     if (isCompleted) {
       return <span style={{ color: 'var(--color-text-muted)' }}>{format(deadline, 'dd MMM', { locale: ru })}</span>;
     }
-
     if (isPast(deadline)) {
-      return <span style={{ color: 'var(--color-danger)', fontWeight: 600 }}>Просрочено</span>;
+      return <span style={{ color: 'var(--color-danger)', fontWeight: 600 }}>
+        Просрочено
+      </span>;
     }
 
     const days = differenceInDays(deadline, new Date());
     const hours = differenceInHours(deadline, new Date());
-
     if (days > 0) return <span>{days} дн.</span>;
     return <span>{hours} ч.</span>;
   };
@@ -108,7 +112,7 @@ export function TasksPage() {
     mutationFn: ({ id, is_completed }: { id: number; is_completed: boolean }) => 
       updateTask({ id, new_is_completed: is_completed }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['tasks'] }); // Перезагружаем список
+      queryClient.invalidateQueries({ queryKey: ['tasks'] });
     },
   });
 
@@ -116,16 +120,16 @@ export function TasksPage() {
     <Layout title="Задачи">
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
         
-        {/* ПАНЕЛЬ ФИЛЬТРОВ */}
+        {/* Панель фильтров */}
         <div style={{ 
           display: 'flex', 
-          gap: '1rem', // <-- Увеличили расстояние между элементами
+          gap: '1rem',
           flexWrap: 'wrap', 
           alignItems: 'center', 
           background: 'var(--color-bg-panel)', 
-          padding: '1rem 1.5rem', // <-- Сделали панель выше и шире
+          padding: '1rem 1.5rem',
           borderRadius: '12px',
-          border: '1px solid var(--color-border)' // <-- Добавили рамку для четкости
+          border: '1px solid var(--color-border)'
         }}>
           {/* Кнопка направления сортировки */}
           <button onClick={() => setSortAsc(!sortAsc)} style={btnStyle}>
@@ -138,7 +142,7 @@ export function TasksPage() {
             <option value="name">По имени</option>
           </select>
 
-          {/* НОВЫЙ СЕЛЕКТ: Статус */}
+          {/* Статус */}
           <select value={statusFilter} onChange={e => setStatusFilter(e.target.value as any)} style={selectStyle}>
             <option value="all">Все задачи</option>
             <option value="planned">В планах</option>
@@ -154,13 +158,15 @@ export function TasksPage() {
           </select>
 
           {/* Фильтр по проекту */}
-          <select value={projectFilter} onChange={e => setProjectFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))} style={selectStyle}>
+          <select value={projectFilter} onChange={e => setProjectFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))} 
+            style={selectStyle}
+          >
             <option value="all">Все проекты</option>
             {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
         </div>
 
-        {/* СПИСОК ЗАДАЧ */}
+        {/* список задач */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
           
           {/* Кнопка создания задачи*/}
@@ -181,21 +187,30 @@ export function TasksPage() {
             onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
           >
             <div style={{
-              width: '32px', height: '32px',
+              width: '32px', 
+              height: '32px',
               borderRadius: '6px',
               border: '2px solid var(--color-accent)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              color: 'var(--color-accent)', fontSize: '1.2rem'
+              display: 'flex', 
+              alignItems: 'center', 
+              justifyContent: 'center',
+              color: 'var(--color-accent)', 
+              fontSize: '1.2rem'
             }}>
               +
             </div>
-            <span style={{ color: 'var(--color-text-main)', fontSize: '1.1rem' }}>Новая задача</span>
+            <span style={{ color: 'var(--color-text-main)', fontSize: '1.1rem' }}>
+              Новая задача</span>
           </div>
 
           {/* Отображение задач */}
           {filteredAndSortedTasks.length === 0 && (
-            <p style={{ color: 'var(--color-text-muted)', textAlign: 'center', marginTop: '1rem' }}>Задач не найдено</p>
-          )}
+            <p style={{ 
+              color: 'var(--color-text-muted)', 
+              textAlign: 'center', 
+              marginTop: '1rem' }}>Задач не найдено</p>
+            )
+          }
 
           {filteredAndSortedTasks.map(task => {
             const project = projects.find(p => p.id === task.project_id);
@@ -226,7 +241,7 @@ export function TasksPage() {
                   flexShrink: 0
                 }} />
 
-                {/* ОСТАЛЬНОЙ КОНТЕНТ*/}
+                {/* остальное содержание карточки */}
                 <div style={{ 
                   display: 'flex', 
                   alignItems: 'center', 
@@ -248,23 +263,41 @@ export function TasksPage() {
                         is_completed: e.target.checked 
                       });
                     }}
-                    style={{ cursor: 'pointer', accentColor: 'var(--color-accent)', transform: 'scale(1.8)' }}
+                    style={{ 
+                      cursor: 'pointer', 
+                      accentColor: 'var(--color-accent)', 
+                      transform: 'scale(1.8)' 
+                    }}
                   />
                   
                   {/* Название задачи */}
-                  <div style={{ flex: 1, color: 'var(--color-text-main)', textDecoration: task.is_completed ? 'line-through' : 'none' }}>
+                  <div style={{ 
+                    flex: 1, 
+                    color: 'var(--color-text-main)', 
+                    textDecoration: task.is_completed ? 'line-through' : 'none' 
+                  }}>
                     {task.name}
                   </div>
                   
-                  {/* Дедлайн (дата) */}
+                  {/* Дедлайн */}
                   {task.planned_until && (
-                    <div style={{ color: 'var(--color-text-muted)', fontSize: '0.9rem', marginRight: '1rem' }}>
+                    <div style={{ 
+                      color: 'var(--color-text-muted)', 
+                      fontSize: '0.9rem', 
+                      marginRight: '1rem' 
+                    }}>
                       {format(new Date(task.planned_until), 'dd MMM', { locale: ru })}
                     </div>
                   )}
 
                   {/* Оставшееся время */}
-                  <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--color-text-main)', minWidth: '80px', textAlign: 'right' }}>
+                  <div style={{ 
+                    fontWeight: 600, 
+                    fontSize: '0.9rem', 
+                    color: 'var(--color-text-main)', 
+                    minWidth: '80px', 
+                    textAlign: 'right' 
+                  }}>
                     {getDeadlineInfo(task.planned_until, task.is_completed)}
                   </div>
                 </div>
@@ -276,7 +309,7 @@ export function TasksPage() {
 
       </div>
 
-      {/* МОДАЛЬНОЕ ОКНО */}
+
     <CreateTaskModal 
       isOpen={isModalOpen} 
       onClose={() => setIsModalOpen(false)} 
@@ -293,9 +326,13 @@ export function TasksPage() {
 }
 
 const btnStyle = {
- background: 'var(--color-bg-input)', border: '1px solid var(--color-border)', 
-  color: 'var(--color-text-main)', padding: '0.6rem 1.2rem',
-  borderRadius: '8px', cursor: 'pointer', fontSize: '0.95rem'
+  background: 'var(--color-bg-input)', 
+  border: '1px solid var(--color-border)', 
+  color: 'var(--color-text-main)', 
+  padding: '0.6rem 1.2rem',
+  borderRadius: '8px', 
+  cursor: 'pointer', 
+  fontSize: '0.95rem'
 };
 
 const selectStyle = {

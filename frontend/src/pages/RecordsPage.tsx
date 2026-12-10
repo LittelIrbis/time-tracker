@@ -2,13 +2,14 @@ import { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
 import { getRecords } from '../shared/api/records';
+import type { Record } from '../shared/types/api';
+import type { Record as RecordItem } from '../shared/types/api';
+import { CreateRecordModal } from '../features/records/CreateRecordModal';
+import { RecordDetailsModal } from '../features/records/RecordDetailsModal';
+import { EditRecordModal } from '../features/records/EditRecordModal';
+
 import { getTasks } from '../shared/api/tasks';
 import { getProjects } from '../shared/api/projects';
-import { RecordDetailsModal } from '../features/records/RecordDetailsModal';
-import type { Record } from '../shared/types/api';
-import { CreateRecordModal } from '../features/records/CreateRecordModal';
-import { EditRecordModal } from '../features/records/EditRecordModal';
-import type { Record as RecordItem } from '../shared/types/api';
 
 import { Layout } from '../app/Layout';
 import { format, isToday, isTomorrow, isThisWeek, isThisMonth } from 'date-fns';
@@ -16,26 +17,27 @@ import { ru } from 'date-fns/locale';
 
 
 export function RecordsPage() {
+
   // Состояния фильтров
   const [sortAsc, setSortAsc] = useState(false); // По умолчанию новые сверху
   const [dateRange, setDateRange] = useState<'all' | 'today' | 'tomorrow' | 'week' | 'month'>('all');
   const [projectFilter, setProjectFilter] = useState<number | 'all'>('all');
 
+  // Состояния окон с доп информацией
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState<RecordItem | null>(null);
-
   const [selectedRecord, setSelectedRecord] = useState<Record | null>(null);
 
-  // Загружаем данные
+  // Загрузка данных
   const { data: records = [], isLoading: isLoadingRecords } = useQuery({ queryKey: ['records'], queryFn: getRecords });
   const { data: tasks = [], isLoading: isLoadingTasks } = useQuery({ queryKey: ['tasks'], queryFn: getTasks });
   const { data: projects = [], isLoading: isLoadingProjects } = useQuery({ queryKey: ['projects'], queryFn: getProjects });
 
-  // Логика фильтрации и сортировки
+  // Фильтры и сортировки
   const filteredAndSortedRecords = useMemo(() => {
     let result = [...records];
 
-    // 1. Фильтр по проекту (через задачу)
+    // 1. Фильтр по проекту
     if (projectFilter !== 'all') {
       result = result.filter(record => {
         const task = tasks.find(t => t.id === record.task_id);
@@ -55,7 +57,7 @@ export function RecordsPage() {
       });
     }
 
-    // 3. Сортировка по времени начала
+    // 3. Фильтр по времени начала
     return result.sort((a, b) => {
       const timeA = new Date(a.start_time).getTime();
       const timeB = new Date(b.start_time).getTime();
@@ -63,8 +65,9 @@ export function RecordsPage() {
     });
   }, [records, tasks, projectFilter, dateRange, sortAsc]);
 
-  // Вспомогательная функция для получения информации о задаче (имя + цвет)
+  // Получение информации о задаче
   const getTaskInfo = (taskId: number) => {
+
     const task = tasks.find(t => t.id === taskId);
     if (!task) return { name: 'Неизвестная задача', color: '#888' };
     
@@ -75,7 +78,7 @@ export function RecordsPage() {
     };
   };
 
-  // Вспомогательная функция для форматирования длительности (Ч:ММ:СС)
+  // Форматирование длительности
   const formatDuration = (start: string, end: string | null) => {
     const startDate = new Date(start);
     const endDate = end ? new Date(end) : new Date();
@@ -94,7 +97,7 @@ export function RecordsPage() {
     <Layout title="Записи">
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
         
-        {/* ПАНЕЛЬ ФИЛЬТРОВ (как на странице задач) */}
+        {/* панель фильтров */}
         <div style={{ 
           display: 'flex', 
           gap: '1rem',
@@ -153,14 +156,17 @@ export function RecordsPage() {
           }}>
             +
           </div>
+
           <span style={{ color: 'var(--color-text-main)', fontSize: '1.1rem' }}>Новая запись</span>
+
         </div>
 
-        {/* СПИСОК ЗАПИСЕЙ */}
+        {/* список записей */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
           
           {filteredAndSortedRecords.length === 0 && (
-            <p style={{ color: 'var(--color-text-muted)', textAlign: 'center', marginTop: '1rem' }}>Записей не найдено</p>
+            <p style={{ color: 'var(--color-text-muted)', textAlign: 'center', marginTop: '1rem' }}>
+              Записей не найдено</p>
           )}
 
           {filteredAndSortedRecords.map(record => {
@@ -184,14 +190,14 @@ export function RecordsPage() {
                 onMouseLeave={(e) => e.currentTarget.style.background = 'var(--color-bg-panel)'}
               >
                 
-                {/* цвет проекта (полоска слева) */}
+                {/* цвет проекта */}
                 <div style={{ 
                   width: '10px', 
                   background: taskInfo.color, 
                   flexShrink: 0
                 }} />
 
-                {/* ОСТАЛЬНОЙ КОНТЕНТ */}
+                {/* остальной контент */}
                 <div style={{ 
                   display: 'flex', 
                   alignItems: 'center', 
@@ -206,7 +212,7 @@ export function RecordsPage() {
                     color: 'var(--color-text-muted)', 
                     fontSize: '0.95rem',
                     fontWeight: 600,
-                    minWidth: '50px' // Чтобы времена были выровнены
+                    minWidth: '50px'
                   }}>
                     {format(new Date(record.start_time), 'HH:mm', { locale: ru })}
                   </div>
@@ -214,12 +220,15 @@ export function RecordsPage() {
                   {/* Название задачи */}
                   <div style={{ flex: 1, color: 'var(--color-text-main)' }}>
                     {taskInfo.name}
-                    {/* Если запись активна, добавляем пульсирующую точку */}
+
+                    {/* Отображение точки рядом с активной записью */}
                     {!record.end_time && (
+
                       <span style={{
                         display: 'inline-block', width: 8, height: 8, borderRadius: '50%',
                         background: 'var(--color-danger)', marginLeft: '0.5rem', animation: 'pulse 1.5s infinite'
                       }} title="Идёт сейчас" />
+
                     )}
                   </div>
 
@@ -234,6 +243,7 @@ export function RecordsPage() {
                   }}>
                     {formatDuration(record.start_time, record.end_time)}
                   </div>
+                  
                 </div>
               </div>
             );
@@ -261,7 +271,7 @@ export function RecordsPage() {
   );
 }
 
-// Стили (взяты со страницы задач)
+// Стили
 const btnStyle = {
   background: 'var(--color-bg-input)', border: '1px solid var(--color-border)', 
   color: 'var(--color-text-main)', padding: '0.6rem 1.2rem',

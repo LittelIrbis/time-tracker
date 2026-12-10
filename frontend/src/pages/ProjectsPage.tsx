@@ -1,26 +1,29 @@
 import { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { getProjects } from '../shared/api/projects';
-import { getTasks } from '../shared/api/tasks'; // <--- ДОБАВИЛИ ИМПОРТ ЗАДАЧ
-import { CreateProjectModal } from '../features/projects/CreateProjectModal';
+
 import type { Project } from '../shared/types/api';
+import { getProjects } from '../shared/api/projects';
+import { CreateProjectModal } from '../features/projects/CreateProjectModal';
+import { getTasks } from '../shared/api/tasks';
+
 import { Layout } from '../app/Layout';
 import { ProjectDetailsModal } from '../features/projects/ProjectDetailsModal';
 
 export function ProjectsPage() {
+
   // Состояния для сортировки
   const [sortBy, setSortBy] = useState<'name' | 'created_at' | 'default_deadline'>('name');
   const [sortAsc, setSortAsc] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
-  // Загружаем проекты
+  // Загрузка проектов
   const { data: projects = [], isLoading: isLoadingProjects } = useQuery({
     queryKey: ['projects'],
     queryFn: getProjects,
   });
-
-  // Загружаем ВСЕ задачи (они нужны для подсчета статистики)
+  
+  // Загрузка задач
   const { data: allTasks = [], isLoading: isLoadingTasks } = useQuery({
     queryKey: ['tasks'],
     queryFn: getTasks,
@@ -54,8 +57,9 @@ export function ProjectsPage() {
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           
-          {/* ПАНЕЛЬ ФИЛЬТРОВ И СОРТИРОВКИ */}
+          {/* панель фильтров и сортировки */}
           <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+
             <button
               onClick={() => setSortAsc(!sortAsc)}
               style={{
@@ -80,9 +84,10 @@ export function ProjectsPage() {
               <option value="created_at">По дате создания</option>
               <option value="default_deadline">По дедлайну</option>
             </select>
+
           </div>
 
-          {/* СЕТКА КАРТОЧЕК */}
+          {/* сетка карточек */}
           <div style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))',
@@ -108,6 +113,7 @@ export function ProjectsPage() {
               <h2 style={{ color: 'var(--color-text-main)', margin: '0 0 1rem 0', textAlign: 'center', fontSize: '1.2rem' }}>
                 Новый<br/>проект
               </h2>
+
               <div style={{
                 width: '40px', height: '40px',
                 borderRadius: '8px',
@@ -119,9 +125,9 @@ export function ProjectsPage() {
               </div>
             </div>
 
-            {/* Рендер существующих проектов */}
+            {/* Рендер проектов */}
             {sortedProjects.map(project => {
-              // --- СЧИТАЕМ СТАТИСТИКУ ДЛЯ ЭТОГО ПРОЕКТА ---
+            
               const projectTasks = allTasks.filter(t => t.project_id === project.id);
               const totalTasks = projectTasks.length;
               const completedTasks = projectTasks.filter(t => t.is_completed).length;
@@ -145,18 +151,20 @@ export function ProjectsPage() {
                   onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-2px)'}
                   onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}
                 >
-                  {/* Шапка карточки (цвет проекта) */}
+                  {/* Шапка карточки */}
                   <div style={{
                     background: project.color,
                     padding: '1rem 1.5rem',
                     borderBottom: '1px solid var(--color-border)',
                   }}>
-                    <h3 style={{ margin: 0, color: '#fff', fontSize: '1.2rem' }}>
+
+                    <h3 style={{ margin: 0, color: '--color-text-main', fontSize: '1.2rem' }}>
                       {project.name}
                     </h3>
+
                   </div>
                   
-                  {/* Тело карточки (статистика) */}
+                  {/* Тело карточки*/}
                   <div style={{ padding: '1.5rem', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '0.75rem' }}>
                     
                     <div style={{ color: 'var(--color-text-main)', fontSize: '0.95rem' }}>

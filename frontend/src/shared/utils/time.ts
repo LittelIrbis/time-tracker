@@ -2,7 +2,7 @@ import { format, differenceInSeconds, isToday, isYesterday } from 'date-fns';
 import { ru } from 'date-fns/locale';
 
 
-//Форматирует ISO-дату
+//Форматирование ISO-дату
 export function formatTime(isoString: string): string {
   const date = new Date(isoString);
 

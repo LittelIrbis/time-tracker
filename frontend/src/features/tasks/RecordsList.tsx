@@ -1,16 +1,19 @@
-import { useState } from 'react'; // <--- Добавили useState
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+
+import type { Record as RecordItem } from '../../shared/types/api';
 import { getRecords } from '../../shared/api/records';
 import { getTasks } from '../../shared/api/tasks';
 import { getProjects } from '../../shared/api/projects';
 import { getDayLabel } from '../../shared/utils/time';
+import { RecordDetailsModal } from '../records/RecordDetailsModal';
+
 import { format } from 'date-fns';
 import { ru } from 'date-fns/locale';
-import { RecordDetailsModal } from '../records/RecordDetailsModal'; // <--- Импортируем модалку
-import type { Record as RecordItem } from '../../shared/types/api';
+
 
 export function RecordsList() {
-  // Добавляем состояние для выбранной записи
+  // Состояние выбранной записи
   const [selectedRecord, setSelectedRecord] = useState<RecordItem | null>(null);
 
   const { data: records = [], isLoading: isLoadingRecords } = useQuery({ 
@@ -28,7 +31,9 @@ export function RecordsList() {
     queryFn: getProjects
   });
 
-  if (isLoadingRecords || isLoadingTasks || isLoadingProjects) return <p style={{ padding: '1rem' }}>Загрузка...</p>;
+  if (isLoadingRecords || isLoadingTasks || isLoadingProjects) return <p style={{ padding: '1rem' }}>
+    Загрузка...
+  </p>;
 
   const sortedRecords = [...records].sort(
     (a, b) => new Date(b.start_time).getTime() - new Date(a.start_time).getTime()
@@ -74,7 +79,7 @@ export function RecordsList() {
       minHeight: '200px',
       width: '100%',
     }}>
-      {/* ФИОЛЕТОВАЯ ШАПКА */}
+      {/* Шапка */}
       <div style={{ 
         background: 'var(--color-accent-muted)', 
         padding: '1rem 1.5rem', 
@@ -89,7 +94,7 @@ export function RecordsList() {
         </h2>
       </div>
 
-      {/* СПИСОК (СКРОЛЛ) */}
+      {/* список */}
       <div style={{ 
         overflowY: 'auto', 
         flex: 1,        
@@ -98,13 +103,18 @@ export function RecordsList() {
         scrollbarWidth: 'thin'
       }}>
         {sortedRecords.length === 0 ? (
-          <p style={{ padding: '1.5rem', color: 'var(--color-text-muted)' }}>
+          <p style={{ 
+            padding: '1.5rem', 
+            color: 'var(--color-text-muted)' 
+          }}>
             Пока нет записей
           </p>
+
         ) : (
           <div>
             {Object.entries(grouped).map(([dayLabel, dayRecords]) => (
               <div key={dayLabel}>
+
                 {/* Заголовок дня */}
                 <div style={{ 
                   padding: '0.5rem 1rem', 
@@ -127,7 +137,7 @@ export function RecordsList() {
                   return (
                     <div 
                       key={record.id} 
-                      onClick={() => setSelectedRecord(record)} // <--- ДОБАВИЛИ ОТКРЫТИЕ МОДАЛКИ
+                      onClick={() => setSelectedRecord(record)}
                       style={{
                         display: 'grid',
                         gridTemplateColumns: '80px 1fr auto',
@@ -136,7 +146,7 @@ export function RecordsList() {
                         borderBottom: '1px solid var(--color-border)',
                         gap: '1rem',
                         fontSize: '0.95rem',
-                        cursor: 'pointer', // <--- Курсор-рука
+                        cursor: 'pointer',
                         transition: 'background 0.2s'
                       }}
                       onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.02)'}
@@ -146,7 +156,14 @@ export function RecordsList() {
                         {format(new Date(record.start_time), 'HH:mm', { locale: ru })}
                       </span>
 
-                      <span style={{ fontWeight: record.end_time ? 400 : 600, color: 'var(--color-text-main)', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                      <span style={{ 
+                        fontWeight: record.end_time ? 400 : 600, 
+                        color: 'var(--color-text-main)', 
+                        display: 'flex', 
+                        alignItems: 'center', 
+                        gap: '0.75rem' 
+                        }}>
+
                         <span style={{ 
                           width: 10, 
                           height: 10, 
@@ -158,15 +175,25 @@ export function RecordsList() {
                         
                         {!record.end_time && (
                           <span style={{
-                            display: 'inline-block', width: 8, height: 8, borderRadius: '50%',
-                            background: 'var(--color-danger)', marginLeft: '0.5rem', animation: 'pulse 1.5s infinite'
+                            display: 'inline-block', 
+                            width: 8, 
+                            height: 8, 
+                            borderRadius: '50%',
+                            background: 'var(--color-danger)', 
+                            marginLeft: '0.5rem', 
+                            animation: 'pulse 1.5s infinite'
                           }} title="Идёт сейчас" />
                         )}
                       </span>
 
-                      <span style={{ fontVariantNumeric: 'tabular-nums', color: 'var(--color-text-main)', fontWeight: record.end_time ? 400 : 600 }}>
+                      <span style={{ 
+                        fontVariantNumeric: 'tabular-nums', 
+                        color: 'var(--color-text-main)', 
+                        fontWeight: record.end_time ? 400 : 600 
+                      }}>
                         {formatDuration(record.start_time, record.end_time)}
                       </span>
+
                     </div>
                   );
                 })}
@@ -176,7 +203,7 @@ export function RecordsList() {
         )}
       </div>
 
-      {/* МОДАЛЬНОЕ ОКНО (ДОБАВИЛИ В КОНЕЦ) */}
+      {/* модальное окно */}
       <RecordDetailsModal
         record={selectedRecord}
         task={selectedRecord ? tasks.find(t => t.id === selectedRecord.task_id) : undefined}

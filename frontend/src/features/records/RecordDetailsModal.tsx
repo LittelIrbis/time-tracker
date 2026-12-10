@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+
 import { updateRecord, deleteRecord } from '../../shared/api/records';
 import type { Record, Task, Project } from '../../shared/types/api';
 import { EditRecordModal } from './EditRecordModal';
+
 import { format } from 'date-fns';
 import { ru } from 'date-fns/locale';
 
@@ -16,7 +18,7 @@ interface RecordDetailsModalProps {
 export function RecordDetailsModal({ record, task, project, onClose }: RecordDetailsModalProps) {
   const queryClient = useQueryClient();
   
-  // Состояния для режима редактирования конкретных полей
+  // Состояния для режима редактирования полей
   const [isEditingStart, setIsEditingStart] = useState(false);
   const [isEditingEnd, setIsEditingEnd] = useState(false);
 
@@ -45,7 +47,6 @@ export function RecordDetailsModal({ record, task, project, onClose }: RecordDet
 
   if (!record) return null;
 
-  // Привязка к локальному времени для input type="datetime-local"
   const toLocalISO = (isoString: string | null) => {
     if (!isoString) return '';
     const date = new Date(isoString);
@@ -170,7 +171,7 @@ export function RecordDetailsModal({ record, task, project, onClose }: RecordDet
             {deleteMutation.isPending ? 'Удаление...' : 'Удалить запись'}
           </button>
           
-          {/* Добавляем кнопку редактирования */}
+          {/* Кнопка редактирования */}
           <button onClick={() => setIsEditing(true)} style={{ ...btnSecondaryStyle, background: 'var(--color-accent)', border: 'none', color: '#fff' }}>
             Редактировать
           </button>
@@ -191,19 +192,39 @@ export function RecordDetailsModal({ record, task, project, onClose }: RecordDet
 
 // Стили
 const inputStyle = {
-  background: 'var(--color-bg-input)', border: '1px solid var(--color-border)',
-  color: 'var(--color-text-main)', padding: '0.5rem', borderRadius: '6px',
-  outline: 'none', colorScheme: 'dark' as const
+  background: 'var(--color-bg-input)', 
+  border: '1px solid var(--color-border)',
+  color: 'var(--color-text-main)', 
+  padding: '0.5rem', 
+  borderRadius: '6px',
+  outline: 'none', 
+  colorScheme: 'dark' as const
 };
 
 const smallBtnStyle = {
-  background: 'var(--color-accent)', border: 'none', color: '#fff',
-  borderRadius: '6px', padding: '0 0.75rem', cursor: 'pointer', fontWeight: 'bold'
+  background: 'var(--color-accent)',
+   border: 'none', 
+   color: '#fff',
+  borderRadius: '6px', 
+  padding: '0 0.75rem', 
+  cursor: 'pointer', 
+  fontWeight: 'bold'
 };
 
 const iconBtnStyle = {
-  background: 'transparent', border: '1px solid var(--color-border)',
-  color: 'var(--color-text-muted)', borderRadius: '4px', cursor: 'pointer',
-  padding: '0.2rem 0.5rem', fontSize: '1rem'
+  background: 'transparent', 
+  border: '1px solid var(--color-border)',
+  color: 'var(--color-text-muted)', 
+  borderRadius: '4px', 
+  cursor: 'pointer',
+  padding: '0.2rem 0.5rem', 
+  fontSize: '1rem'
 };
-const btnSecondaryStyle = { padding: '0.75rem 1.5rem', background: 'transparent', border: '1px solid var(--color-border)', borderRadius: '8px', cursor: 'pointer' };
+
+const btnSecondaryStyle = { 
+  padding: '0.75rem 1.5rem', 
+  background: 'transparent', 
+  border: '1px solid var(--color-border)', 
+  borderRadius: '8px', 
+  cursor: 'pointer' 
+};

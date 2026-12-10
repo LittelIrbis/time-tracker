@@ -28,7 +28,7 @@ export function TaskRow({ task }: TaskRowProps) {
 
       {/* Название задачи */}
       <span style={{ fontWeight: isActive ? 600 : 400, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-        {/* Кружочек проекта (фиолетовый) */}
+        {/* Кружочек проекта*/}
         <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--color-accent)' }} />
         {task.name}
       </span>

@@ -1,15 +1,15 @@
 import { useState, useEffect } from 'react'; // <--- Добавили useEffect
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+
 import { createTask } from '../../shared/api/tasks';
 import { getProjects } from '../../shared/api/projects';
 
 interface CreateTaskModalProps {
   isOpen: boolean;
   onClose: () => void;
-  initialProjectId?: number | null; // <--- Добавили пропс
+  initialProjectId?: number | null;
 }
 
-// <--- Добавили initialProjectId в параметры функции
 export function CreateTaskModal({ isOpen, onClose, initialProjectId }: CreateTaskModalProps) {
   const queryClient = useQueryClient();
   
@@ -18,23 +18,23 @@ export function CreateTaskModal({ isOpen, onClose, initialProjectId }: CreateTas
   const [deadline, setDeadline] = useState('');
   const [projectId, setProjectId] = useState<string>(initialProjectId ? String(initialProjectId) : '');
 
-  // Эффект для обновления projectId, если модалка открылась с новым initialProjectId
+  // Обновление информации
   useEffect(() => {
     if (isOpen) {
       setProjectId(initialProjectId ? String(initialProjectId) : '');
     }
   }, [isOpen, initialProjectId]);
 
-  // Загружаем проекты для выпадающего списка
+  // Загрузка проектов для выпадающего списка
   const { data: projects = [] } = useQuery({ queryKey: ['projects'], queryFn: getProjects });
 
   const createMutation = useMutation({
     mutationFn: createTask,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
-      queryClient.invalidateQueries({ queryKey: ['project-stats'] }); // Обновляем статистику проекта
+      queryClient.invalidateQueries({ queryKey: ['project-stats'] });
       
-      // Очищаем форму
+      // Очистка формы
       setName('');
       setProjectId('');
       setDeadline('');
@@ -59,14 +59,27 @@ export function CreateTaskModal({ isOpen, onClose, initialProjectId }: CreateTas
 
   return (
     <div style={{
-      position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-      background: 'rgba(0, 0, 0, 0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000
+      position: 'fixed', 
+      top: 0, 
+      left: 0, 
+      right: 0, 
+      bottom: 0,
+      background: 'rgba(0, 0, 0, 0.6)', 
+      display: 'flex', 
+      alignItems: 'center', 
+      justifyContent: 'center', 
+      zIndex: 1000
     }}>
       <div style={{
-        background: 'var(--color-bg-panel)', padding: '2rem', borderRadius: '12px',
-        width: '100%', maxWidth: '450px', border: '1px solid var(--color-border)',
+        background: 'var(--color-bg-panel)', 
+        padding: '2rem', 
+        borderRadius: '12px',
+        width: '100%', 
+        maxWidth: '450px', 
+        border: '1px solid var(--color-border)',
         boxShadow: '0 10px 30px rgba(0,0,0,0.5)'
       }}>
+
         <h2 style={{ margin: '0 0 1.5rem 0', color: 'var(--color-text-main)' }}>
           Новая задача
         </h2>
@@ -89,6 +102,7 @@ export function CreateTaskModal({ isOpen, onClose, initialProjectId }: CreateTas
           {/* Проект */}
           <div>
             <label style={labelStyle}>Проект</label>
+
             <select
               value={projectId}
               onChange={(e) => setProjectId(e.target.value)}
@@ -99,6 +113,7 @@ export function CreateTaskModal({ isOpen, onClose, initialProjectId }: CreateTas
                 <option key={p.id} value={p.id}>{p.name}</option>
               ))}
             </select>
+
           </div>
 
           {/* Дедлайн */}
@@ -121,9 +136,11 @@ export function CreateTaskModal({ isOpen, onClose, initialProjectId }: CreateTas
 
           {/* Кнопки */}
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '1rem' }}>
+
             <button type="button" onClick={onClose} style={btnSecondaryStyle}>
               Отмена
             </button>
+
             <button
               type="submit"
               disabled={createMutation.isPending || !name.trim()}
@@ -135,6 +152,7 @@ export function CreateTaskModal({ isOpen, onClose, initialProjectId }: CreateTas
             >
               {createMutation.isPending ? 'Создание...' : 'Создать'}
             </button>
+
           </div>
         </form>
       </div>
@@ -142,18 +160,35 @@ export function CreateTaskModal({ isOpen, onClose, initialProjectId }: CreateTas
   );
 }
 
-// Вспомогательные стили
-const labelStyle = { display: 'block', color: 'var(--color-text-muted)', marginBottom: '0.5rem', fontSize: '0.9rem' };
+// Стили
+const labelStyle = { 
+  display: 'block', 
+  color: 'var(--color-text-muted)', 
+  marginBottom: '0.5rem', 
+  fontSize: '0.9rem' 
+};
+
 const inputStyle = {
-  width: '100%', padding: '0.75rem', background: 'var(--color-bg-input)',
-  border: '1px solid var(--color-border)', borderRadius: '8px',
-  color: 'var(--color-text-main)', boxSizing: 'border-box' as const
+  width: '100%', 
+  padding: '0.75rem', 
+  background: 'var(--color-bg-input)',
+  border: '1px solid var(--color-border)', 
+  borderRadius: '8px',
+  color: 'var(--color-text-main)', 
+  boxSizing: 'border-box' as const
 };
 const btnSecondaryStyle = {
-  padding: '0.75rem 1.5rem', background: 'transparent', border: '1px solid var(--color-border)',
-  borderRadius: '8px', color: 'var(--color-text-main)', cursor: 'pointer'
+  padding: '0.75rem 1.5rem', 
+  background: 'transparent', 
+  border: '1px solid var(--color-border)',
+  borderRadius: '8px', 
+  color: 'var(--color-text-main)', 
+  cursor: 'pointer'
 };
 const btnPrimaryStyle = {
-  padding: '0.75rem 1.5rem', border: 'none', borderRadius: '8px',
-  color: '#fff', fontWeight: 600
+  padding: '0.75rem 1.5rem', 
+  border: 'none', 
+  borderRadius: '8px',
+  color: '#fff', 
+  fontWeight: 600
 };

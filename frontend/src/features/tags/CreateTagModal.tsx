@@ -88,7 +88,27 @@ export function CreateTagModal({ isOpen, onClose }: CreateTagModalProps) {
   );
 }
 
-const labelStyle = { display: 'block', color: 'var(--color-text-muted)', marginBottom: '0.5rem', fontSize: '0.9rem' };
-const inputStyle = { width: '100%', padding: '0.75rem', background: 'var(--color-bg-input)', border: '1px solid var(--color-border)', borderRadius: '8px', color: 'var(--color-text-main)', boxSizing: 'border-box' as const };
-const btnSecondaryStyle = { padding: '0.75rem 1.5rem', background: 'transparent', border: '1px solid var(--color-border)', borderRadius: '8px', color: 'var(--color-text-main)', cursor: 'pointer' };
-const btnPrimaryStyle = { padding: '0.75rem 1.5rem', border: 'none', borderRadius: '8px', color: '#fff', fontWeight: 600, cursor: 'pointer' };
+const labelStyle = { 
+  display: 'block', color: 'var(--color-text-muted)', 
+  marginBottom: '0.5rem', fontSize: '0.9rem' 
+};
+const inputStyle = { 
+  width: '100%', padding: '0.75rem', 
+  background: 'var(--color-bg-input)', 
+  border: '1px solid var(--color-border)', 
+  borderRadius: '8px', color: 'var(--color-text-main)', 
+  boxSizing: 'border-box' as const 
+};
+const btnSecondaryStyle = { 
+  padding: '0.75rem 1.5rem', 
+  background: 'transparent', 
+  border: '1px solid var(--color-border)', 
+  borderRadius: '8px', color: 'var(--color-text-main)', 
+  cursor: 'pointer' 
+};
+
+const btnPrimaryStyle = { 
+  padding: '0.75rem 1.5rem', border: 'none', 
+  borderRadius: '8px', color: '#fff', 
+  fontWeight: 600, cursor: 'pointer' 
+};

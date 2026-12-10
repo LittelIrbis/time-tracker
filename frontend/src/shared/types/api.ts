@@ -1,11 +1,4 @@
 // Task =========================================
-// export interface Task {
-//   id: number;
-//   name: string;
-//   start: string;
-//   end: string | null;
-// }
-
 export interface Task {
   id: number;
   name: string;
@@ -41,20 +34,13 @@ export interface Project {
   default_deadline: string | null;
   description: string | null;
 }
+
 export interface CreateProjectPayload {
   name: string;
   description?: string | null;
   color?: string | null;
   default_deadline?: string | null;
 }
-// export interface Project {
-//   id: number;
-//   name: string;
-//   description: string | null;
-//   color: string;
-//   default_deadline: string | null;
-//   created_at: string;
-// }
 
 
 // Tag =========================================

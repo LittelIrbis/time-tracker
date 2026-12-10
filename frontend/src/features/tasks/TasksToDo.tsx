@@ -1,11 +1,14 @@
 import { useState, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+
+import type { Task } from '../../shared/types/api';
 import { getTasks, updateTask } from '../../shared/api/tasks';
 import { getProjects } from '../../shared/api/projects';
-import type { Task } from '../../shared/types/api';
-import { isPast, differenceInDays, isToday, isTomorrow, isThisWeek, isThisMonth } from 'date-fns';
 import { CreateTaskModal } from './CreateTaskModal';
 import { TaskDetailsModal } from './TaskDetailsModal';
+
+import { isPast, differenceInDays, isToday, isTomorrow, isThisWeek, isThisMonth } from 'date-fns';
+
 
 export function TasksToDo() {
   const queryClient = useQueryClient();
@@ -32,7 +35,7 @@ export function TasksToDo() {
 
   // Фильтрация и сортировка
   const filteredTasks = useMemo(() => {
-    let result = tasks.filter(t => !t.is_completed); // Только незавершенные
+    let result = tasks.filter(t => !t.is_completed);
 
     // Фильтр по времени
     if (filterType === 'time' && timeRange !== 'all') {
@@ -52,7 +55,7 @@ export function TasksToDo() {
       result = result.filter(t => t.project_id === selectedProjectId);
     }
 
-    // Сортировка по дедлайну (самые срочные сверху)
+    // Сортировка по дедлайну
     return result.sort((a, b) => {
       const timeA = a.planned_until ? new Date(a.planned_until).getTime() : Infinity;
       const timeB = b.planned_until ? new Date(b.planned_until).getTime() : Infinity;
@@ -79,12 +82,12 @@ export function TasksToDo() {
       flexDirection: 'column',
       overflow: 'hidden',
       height: '100%',      
-      flex: 1, // <--- ДОБАВИТЬ ЭТО (чтобы карточка тянулась)
-      minHeight: 0, // <--- ДОБАВИТЬ ЭТО (важно для работы скролла)
+      flex: 1,
+      minHeight: 0,
       width: '100%',
     }}>
       
-      {/* ФИОЛЕТОВАЯ ШАПКА (как и была, с 3 кнопками) */}
+      {/* Шапка */}
       <div style={{ 
         background: 'var(--color-accent-muted)', 
         padding: '1rem 1.5rem', 
@@ -145,7 +148,7 @@ export function TasksToDo() {
         </div>
       </div>
 
-      {/* СПИСОК ЗАДАЧ (В СТИЛЕ ЗАПИСЕЙ) */}
+      {/* список задач */}
       <div style={{ 
         overflowY: 'auto', 
         flex: 1,
@@ -154,9 +157,15 @@ export function TasksToDo() {
         scrollbarWidth: 'thin'
       }}>
         {isLoadingTasks ? (
-          <p style={{ padding: '1.5rem', color: 'var(--color-text-muted)' }}>Загрузка...</p>
+          <p style={{ padding: '1.5rem', color: 'var(--color-text-muted)' }}>
+            Загрузка...
+            </p>
+
         ) : filteredTasks.length === 0 ? (
-          <p style={{ padding: '1.5rem', color: 'var(--color-text-muted)' }}>Нет активных задач</p>
+          <p style={{ padding: '1.5rem', color: 'var(--color-text-muted)' }}>
+            Нет активных задач
+          </p>
+
         ) : (
           <div>
             {filteredTasks.map(task => {
@@ -169,7 +178,7 @@ export function TasksToDo() {
                   onClick={() => setSelectedTask(task)}
                   style={{
                     display: 'grid',
-                    gridTemplateColumns: '40px 1fr auto', // Чекбокс, Название (с кружком), Дедлайн
+                    gridTemplateColumns: '40px 1fr auto',
                     alignItems: 'center',
                     padding: '0.75rem 1rem',
                     borderBottom: '1px solid var(--color-border)',
@@ -182,7 +191,7 @@ export function TasksToDo() {
                   onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
                 >
                   
-                  {/* 1. Чекбокс (серый) */}
+                  {/* Чекбокс */}
                   <div style={{ display: 'flex', justifyContent: 'center' }} onClick={e => e.stopPropagation()}>
                     <input 
                       type="checkbox" 
@@ -190,13 +199,13 @@ export function TasksToDo() {
                       onChange={(e) => toggleMutation.mutate({ id: task.id, is_completed: e.target.checked })}
                       style={{ 
                         cursor: 'pointer', 
-                        accentColor: '#666666', // <--- Сделали чекбокс серым
+                        accentColor: '#666666',
                         transform: 'scale(1.1)' 
                       }}
                     />
                   </div>
                   
-                  {/* 2. Название задачи (с цветным кружком) */}
+                  {/* Название задачи */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                     <span style={{ 
                       width: 10, 
@@ -210,8 +219,12 @@ export function TasksToDo() {
                     </span>
                   </div>
                   
-                  {/* 3. Дедлайн */}
-                  <div style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem', paddingRight: '1rem' }}>
+                  {/* Дедлайн */}
+                  <div style={{ 
+                    color: 'var(--color-text-muted)', 
+                    fontSize: '0.85rem', 
+                    paddingRight: '1rem' 
+                  }}>
                     {getDeadlineText(task.planned_until)}
                   </div>
                 </div>
@@ -221,7 +234,7 @@ export function TasksToDo() {
         )}
       </div>
 
-      {/* МОДАЛКИ */}
+      {/* модалки */}
       <CreateTaskModal isOpen={isCreateOpen} onClose={() => setIsCreateOpen(false)} />
       {selectedTask && (
          <TaskDetailsModal 

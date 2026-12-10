@@ -1,10 +1,13 @@
 import { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { getTags } from '../shared/api/tags';
-import { Layout } from '../app/Layout';
+
 import type { Tag } from '../shared/types/api';
+import { getTags } from '../shared/api/tags';
 import { CreateTagModal } from '../features/tags/CreateTagModal';
 import { TagDetailsModal } from '../features/tags/TagDetailsModal';
+
+import { Layout } from '../app/Layout';
+
 
 export function TagsPage() {
   const [sortAsc, setSortAsc] = useState(true);

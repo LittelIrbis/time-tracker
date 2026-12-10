@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Layout } from '../app/Layout';
+
 import { getStats } from '../shared/api/stats';
 import { getProjects } from '../shared/api/projects';
 import type { StatsPeriod, StatsGroupBy } from '../shared/types/api';
+
 import { format, parseISO } from 'date-fns';
 import { ru } from 'date-fns/locale';
 import { 
@@ -46,28 +48,23 @@ export function StatisticsPage() {
   // Если статистика не загрузилась или вернулась ошибка
   if (isLoading) return <Layout title="Статистика"><p style={{ color: 'var(--color-text-main)' }}>Загрузка...</p></Layout>;
   if (!stats) return <Layout title="Статистика"><p style={{ color: 'var(--color-text-main)' }}>Ошибка загрузки статистики</p></Layout>;
-
-  // --- ПОДГОТОВКА ДАННЫХ ДЛЯ ГРАФИКОВ ---
   
-  // 1. Данные для пирога (total)
+  // Данные для пирога
   const pieData = stats.total.map((item, index) => ({
     ...item,
     color: item.color === '#000000' ? DEFAULT_COLORS[index % DEFAULT_COLORS.length] : item.color, // Если бэкенд вернул черный (заглушку), меняем на цвет из палитры
   }));
 
-  // 2. Данные для столбцов и линий (timeline)
-  // Нам нужно превратить массив [{ date, objects: [{name, value}] }] 
-  // в [{ label: "Пн", "Проект 1": 2.5, "Проект 2": 1.0 }]
+  // Данные для столбцовой и линейной диаграммы
   const formattedTimeline = stats.timeline.map(item => {
     const dateObj = parseISO(item.date);
     
-    // Форматируем дату для оси X в зависимости от периода
+    // Форматирование даты для оси x в зависимости от периода
     let label = '';
     if (period === 'DAY') label = format(dateObj, 'HH:mm');
     else if (period === 'WEEK') label = format(dateObj, 'EEEEEE', { locale: ru }); // Пн, Вт
-    else label = format(dateObj, 'dd.MM'); // Для месяца и года
+    else label = format(dateObj, 'dd.MM');
 
-    // Превращаем массив objects в плоский объект { "Имя": значение }
     const flatObjects: Record<string, number> = {};
     item.objects.forEach(obj => {
       flatObjects[obj.name] = obj.value;
@@ -76,19 +73,18 @@ export function StatisticsPage() {
     return { label, ...flatObjects };
   });
 
-  // Получаем список всех уникальных имен (проектов/задач/тегов), чтобы построить графики
+  // Получаем список объектов
   const timelineKeys = stats.timeline[0]?.objects.map(o => o.name) || [];
 
   // Для списка справа
   const visibleData = pieData.slice(0, 5);
   const fullListData = pieData;
 
-
   return (
     <Layout title="Статистика">
       <div style={{ display: 'flex', gap: '2rem', height: 'calc(100vh - 150px)' }}>
         
-        {/* ЛЕВАЯ ЧАСТЬ (Графики) */}
+        {/* Левая часть ======================================================================== */}
         <div style={{ flex: 2, display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           
           {/* Панель управления */}
@@ -96,19 +92,25 @@ export function StatisticsPage() {
             
             {/* Кнопки типа диаграммы */}
             <div style={{ display: 'flex', gap: '1rem' }}>
+
               <button onClick={() => setChartType('pie')} style={{ ...squareBtnStyle, background: chartType === 'pie' ? 'var(--color-accent-muted)' : 'transparent' }}>
                 <div style={{ width: 24, height: 24, borderRadius: '50%', border: '3px solid var(--color-text-main)' }} />
               </button>
+
               <button onClick={() => setChartType('bar')} style={{ ...squareBtnStyle, background: chartType === 'bar' ? 'var(--color-accent-muted)' : 'transparent' }}>
                  <div style={{ display: 'flex', gap: 3, alignItems: 'flex-end', height: 24 }}>
+
                   <div style={{ width: 5, height: 12, background: 'var(--color-text-main)' }} />
                   <div style={{ width: 5, height: 20, background: 'var(--color-text-main)' }} />
                   <div style={{ width: 5, height: 15, background: 'var(--color-text-main)' }} />
+
                 </div>
               </button>
+
               <button onClick={() => setChartType('line')} style={{ ...squareBtnStyle, background: chartType === 'line' ? 'var(--color-accent-muted)' : 'transparent' }}>
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--color-text-main)" strokeWidth="3"><polyline points="3 17 9 11 13 15 21 7" /></svg>
               </button>
+
             </div>
 
             {/* Выбор периода */}
@@ -120,10 +122,21 @@ export function StatisticsPage() {
             </select>
           </div>
 
-          {/* ГРАФИК */}
-          <div style={{ flex: 1, background: 'var(--color-bg-panel)', borderRadius: '12px', border: '1px solid var(--color-border)', padding: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          {/* График */}
+          <div style={{ 
+            flex: 1, 
+            background: 'var(--color-bg-panel)', 
+            borderRadius: '12px', 
+            border: '1px solid var(--color-border)', 
+            padding: '1rem', 
+            display: 'flex', 
+            alignItems: 'center', 
+            justifyContent: 'center' 
+          }}>
+
             <ResponsiveContainer width="100%" height="100%">
               {chartType === 'pie' ? (
+
                 <PieChart>
                   <Pie 
                     data={pieData} 
@@ -139,38 +152,44 @@ export function StatisticsPage() {
                   </Pie>
                   <Tooltip contentStyle={tooltipStyle} formatter={(val: any) => `${val} ч`} />
                 </PieChart>
+
               ) : chartType === 'bar' ? (
+
                 <BarChart data={formattedTimeline} margin={{ top: 20, right: 0, left: 0, bottom: 0 }}>
                   <XAxis dataKey="label" stroke="white" tick={{ fontSize: 14, fill: 'var(--color-text-muted)' }} axisLine={true} tickLine={false} />
                   <YAxis stroke="var(--color-text-muted)" tick={{ fontSize: 14 }} />
+
                   <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgba(255,255,255,0.05)' }} formatter={(val: any) => `${val} ч`} />
-                  
-                  {/* Динамически рендерим Bar для каждого ключа из timelineKeys */}
+                                    
                   {timelineKeys.map((key, i) => (
                     <Bar key={key} dataKey={key} stackId="a" fill={DEFAULT_COLORS[i % DEFAULT_COLORS.length]} radius={i === timelineKeys.length - 1 ? [4, 4, 0, 0] : [0, 0, 0, 0]} />
                   ))}
                 </BarChart>
+
               ) : (
+
                 <LineChart data={formattedTimeline} margin={{ top: 20, right: 0, left: 0, bottom: 0 }}>
                   <YAxis stroke="var(--color-text-muted)" tick={{ fontSize: 14 }} />
                   <XAxis dataKey="label" stroke="white" tick={{ fontSize: 14, fill: 'var(--color-text-muted)' }} axisLine={true} tickLine={false} />
+                  
                   <Tooltip contentStyle={tooltipStyle} formatter={(val: any) => `${val} ч`} />
                   
-                  {/* Динамически рендерим Line для каждого ключа */}
                   {timelineKeys.map((key, i) => (
                     <Line key={key} type="monotone" dataKey={key} stroke={DEFAULT_COLORS[i % DEFAULT_COLORS.length]} strokeWidth={3} dot={{ r: 4 }} />
                   ))}
                 </LineChart>
+
               )}
             </ResponsiveContainer>
           </div>
         </div>
 
-        {/* ПРАВАЯ ЧАСТЬ (Списки и фильтры) */}
+        {/* правая часть */}
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           
           {/* Фильтры отображения */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+
             <select value={displayBy} onChange={e => setDisplayBy(e.target.value as StatsGroupBy)} style={{ ...selectStyle, fontSize: '1.1rem', padding: '0.75rem 1rem' }}>
               <option value="PROJECTS">Проекты</option>
               <option value="TASKS">Задачи</option>
@@ -178,20 +197,24 @@ export function StatisticsPage() {
             </select>
             
             <div style={{ display: 'flex', gap: '0.5rem' }}>
+
               <select value={selectedProject} onChange={e => setSelectedProject(e.target.value)} style={{ ...selectStyle, flex: 1, fontSize: '1rem', padding: '0.5rem' }}>
                 <option value="all">Все проекты</option>
                 {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
+
               <select value={selectedTag} onChange={e => setSelectedTag(e.target.value)} style={{ ...selectStyle, flex: 1, fontSize: '1rem', padding: '0.5rem' }}>
                 <option value="all">Все теги</option>
                 {/* Сюда потом добавим теги */}
               </select>
+
             </div>
           </div>
 
           {/* Список объектов */}
           <div style={{ flex: 1, background: 'var(--color-bg-panel)', borderRadius: '12px', border: '1px solid var(--color-border)', padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem', overflowY: 'auto' }}>
             {(isListExpanded ? fullListData : visibleData).map(item => (
+
               <div key={item.name} style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
                 <span style={{ width: 16, height: 16, borderRadius: '50%', background: item.color, flexShrink: 0 }} />
                 <span style={{ color: 'var(--color-text-main)', flex: 1, fontSize: '1.1rem' }}>{item.name}</span>
@@ -202,6 +225,7 @@ export function StatisticsPage() {
             <button onClick={() => setIsListExpanded(!isListExpanded)} style={{ ...selectStyle, marginTop: '0.5rem', background: 'var(--color-bg-input)', textAlign: 'center', fontSize: '1.1rem', padding: '0.75rem' }}>
               {isListExpanded ? '↑ Свернуть' : '↓ Показать все'}
             </button>
+
           </div>
         </div>
       </div>
@@ -209,7 +233,7 @@ export function StatisticsPage() {
   );
 }
 
-// Стили (оставил без изменений)
+// Стили
 const squareBtnStyle = { width: '65px', height: '65px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid var(--color-border)', borderRadius: '12px', cursor: 'pointer', transition: 'background 0.2s', color: 'var(--color-text-main)', padding: 0 };
 const selectStyle = { background: 'var(--color-bg-input)', border: '1px solid var(--color-border)', color: 'var(--color-text-main)', padding: '0.75rem 1rem', borderRadius: '8px', outline: 'none', cursor: 'pointer', width: '100%', height: '65px', fontSize: '1rem' };
 const tooltipStyle = { background: 'var(--color-bg-input)', border: 'none', borderRadius: '8px', color: '#fff', fontSize: '1rem' };

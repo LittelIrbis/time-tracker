@@ -12,7 +12,7 @@ export function CreateProjectModal({ isOpen, onClose }: CreateProjectModalProps)
   const queryClient = useQueryClient();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [color, setColor] = useState('#7c4dff'); // Фиолетовый по умолчанию
+  const [color, setColor] = useState('#7c4dff');
   const [deadline, setDeadline] = useState('');
   const createMutation = useMutation({
     mutationFn: createProject,
@@ -41,7 +41,6 @@ export function CreateProjectModal({ isOpen, onClose }: CreateProjectModalProps)
   };
 
   return (
-    // ЗАТЕМНЕНИЕ ФОНА
     <div style={{
       position: 'fixed',
       top: 0, left: 0, right: 0, bottom: 0,
@@ -51,7 +50,8 @@ export function CreateProjectModal({ isOpen, onClose }: CreateProjectModalProps)
       justifyContent: 'center',
       zIndex: 1000,
     }}>
-      {/* САМО ОКНО */}
+
+      {/* окно */}
       <div style={{
         background: 'var(--color-bg-panel)',
         padding: '2rem',
@@ -61,6 +61,7 @@ export function CreateProjectModal({ isOpen, onClose }: CreateProjectModalProps)
         boxShadow: '0 10px 30px rgba(0,0,0,0.5)',
         border: '1px solid var(--color-border)',
       }}>
+
         <h2 style={{ margin: '0 0 1.5rem 0', color: 'var(--color-text-main)' }}>
           Новый проект
         </h2>
@@ -68,9 +69,16 @@ export function CreateProjectModal({ isOpen, onClose }: CreateProjectModalProps)
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           {/* Название */}
           <div>
-            <label style={{ display: 'block', color: 'var(--color-text-muted)', marginBottom: '0.5rem', fontSize: '0.9rem' }}>
+
+            <label style={{ 
+              display: 'block', 
+              color: 'var(--color-text-muted)', 
+              marginBottom: '0.5rem', 
+              fontSize: '0.9rem' 
+            }}>
               Название
             </label>
+
             <input
               type="text"
               value={name}
@@ -117,6 +125,7 @@ export function CreateProjectModal({ isOpen, onClose }: CreateProjectModalProps)
             <label style={{ display: 'block', color: 'var(--color-text-muted)', marginBottom: '0.5rem', fontSize: '0.9rem' }}>
               Цвет проекта
             </label>
+
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
               <input
                 type="color"
@@ -158,6 +167,7 @@ export function CreateProjectModal({ isOpen, onClose }: CreateProjectModalProps)
             >
               Отмена
             </button>
+
             <button
               type="submit"
               disabled={createMutation.isPending || !name.trim()}
@@ -173,6 +183,7 @@ export function CreateProjectModal({ isOpen, onClose }: CreateProjectModalProps)
             >
               {createMutation.isPending ? 'Создание...' : 'Создать'}
             </button>
+
           </div>
 
             {/*Дедлайн */}
