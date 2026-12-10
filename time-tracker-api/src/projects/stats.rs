@@ -17,7 +17,7 @@ pub async fn get_project_stats(
     State(state): State<Arc<AppState>>,
     Path(project_id): Path<i64>,
 ) -> Json<ProjectStats> {
-    
+
     let stats: (i64, i64) = sqlx::query_as(
         "SELECT \
          COUNT(*) as total, \
