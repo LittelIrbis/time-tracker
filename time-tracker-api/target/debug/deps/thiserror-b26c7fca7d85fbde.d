@@ -1,0 +1,14 @@
+D:\Programms\Web-progect\time-tracker\time-tracker-api\target\debug\deps\thiserror-b26c7fca7d85fbde.d: C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.21\src\lib.rs C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.21\src\aserror.rs C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.21\src\display.rs C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.21\src\var.rs C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.21\src\private.rs D:\Programms\Web-progect\time-tracker\time-tracker-api\target\debug\build\thiserror-07be3d7c24eb44f2\out/private.rs
+
+D:\Programms\Web-progect\time-tracker\time-tracker-api\target\debug\deps\libthiserror-b26c7fca7d85fbde.rlib: C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.21\src\lib.rs C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.21\src\aserror.rs C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.21\src\display.rs C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.21\src\var.rs C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.21\src\private.rs D:\Programms\Web-progect\time-tracker\time-tracker-api\target\debug\build\thiserror-07be3d7c24eb44f2\out/private.rs
+
+D:\Programms\Web-progect\time-tracker\time-tracker-api\target\debug\deps\libthiserror-b26c7fca7d85fbde.rmeta: C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.21\src\lib.rs C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.21\src\aserror.rs C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.21\src\display.rs C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.21\src\var.rs C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.21\src\private.rs D:\Programms\Web-progect\time-tracker\time-tracker-api\target\debug\build\thiserror-07be3d7c24eb44f2\out/private.rs
+
+C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.21\src\lib.rs:
+C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.21\src\aserror.rs:
+C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.21\src\display.rs:
+C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.21\src\var.rs:
+C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.21\src\private.rs:
+D:\Programms\Web-progect\time-tracker\time-tracker-api\target\debug\build\thiserror-07be3d7c24eb44f2\out/private.rs:
+
+# env-dep:OUT_DIR=D:\\Programms\\Web-progect\\time-tracker\\time-tracker-api\\target\\debug\\build\\thiserror-07be3d7c24eb44f2\\out

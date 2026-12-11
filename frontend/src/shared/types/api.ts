@@ -79,8 +79,8 @@ export interface StatsTotal extends StatsObjectValue {
 }
 
 export interface StatsTimeline {
-  date: string;
-  objects: StatsObjectValue[];
+  date: string; // ISO-строка (бэкенд отдаёт DateTime<Utc>)
+  objects: StatsObjectValue[]; 
 }
 
 export interface Stats {

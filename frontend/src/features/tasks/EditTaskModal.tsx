@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { getOrCreateDefaultProject } from '../../shared/utils/defaultProject';
 
 import { updateTask } from '../../shared/api/tasks';
 import { getProjects } from '../../shared/api/projects';
@@ -39,14 +40,26 @@ export function EditTaskModal({ task, onClose }: EditTaskModalProps) {
 
   if (!task) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
+
+    let finalProjectId: number | null = projectId ? Number(projectId) : null;
+
+    if (!finalProjectId) {
+      try {
+        const defaultProject = await getOrCreateDefaultProject();
+        finalProjectId = defaultProject.id;
+      } catch (error) {
+        console.error("Не удалось получить дефолтный проект", error);
+        return;
+      }
+    }
 
     updateMutation.mutate({
       id: task.id,
       new_name: name.trim(),
-      new_project_id: projectId ? Number(projectId) : null,
+      new_project_id: finalProjectId, // <--- Отправляем ID дефолтного проекта
       new_planned_until: deadline ? new Date(deadline).toISOString() : null,
     });
   };

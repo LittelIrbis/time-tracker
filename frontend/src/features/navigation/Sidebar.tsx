@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom';
+import { Icon } from '../../shared/ui/Icon';
 
 // интерфейс пропсов
 interface SidebarProps {
@@ -49,41 +50,40 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
       </h1>
 
       <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', flex: 1 }}>
-
         <NavLink to="/dashboard" style={linkStyle}>
-          <span style={{ fontSize: '1.2rem' }}>o</span>
+          <Icon name="home" />
           {!isCollapsed && <span style={{ marginLeft: '0.75rem' }}>Главная</span>}
         </NavLink>
 
         <NavLink to="/statistics" style={linkStyle}>
-          <span style={{ fontSize: '1.2rem' }}>o</span>
+          <Icon name="chart" />
           {!isCollapsed && <span style={{ marginLeft: '0.75rem' }}>Статистика</span>}
         </NavLink>
 
         <NavLink to="/records" style={linkStyle}>
-          <span style={{ fontSize: '1.2rem' }}>o</span>
+          <Icon name="clock" />
           {!isCollapsed && <span style={{ marginLeft: '0.75rem' }}>Записи</span>}
         </NavLink>
 
         <NavLink to="/tasks" style={linkStyle}>
-          <span style={{ fontSize: '1.2rem' }}>o</span>
+          <Icon name="check-square" />
           {!isCollapsed && <span style={{ marginLeft: '0.75rem' }}>Задачи</span>}
         </NavLink>
 
         <NavLink to="/projects" style={linkStyle}>
-          <span style={{ fontSize: '1.2rem' }}>o</span>
+          <Icon name="folder" />
           {!isCollapsed && <span style={{ marginLeft: '0.75rem' }}>Проекты</span>}
         </NavLink>
 
         <NavLink to="/tags" style={linkStyle}>
-          <span style={{ fontSize: '1.2rem' }}>o</span>
+          <Icon name="tag" />
           {!isCollapsed && <span style={{ marginLeft: '0.75rem' }}>Теги</span>}
         </NavLink>
 
-        <NavLink to="/settings" style={linkStyle}>
-          <span style={{ fontSize: '1.2rem' }}>o</span>
+        {/* <NavLink to="/settings" style={linkStyle}>
+          <Icon name="settings" />
           {!isCollapsed && <span style={{ marginLeft: '0.75rem' }}>Настройки</span>}
-        </NavLink>
+        </NavLink> */}
         
       </nav>
 

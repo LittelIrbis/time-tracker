@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react'; // <--- Добавили useEffect
+import { useState, useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { getOrCreateDefaultProject } from '../../shared/utils/defaultProject';
 
 import { createTask } from '../../shared/api/tasks';
 import { getProjects } from '../../shared/api/projects';
@@ -44,15 +45,28 @@ export function CreateTaskModal({ isOpen, onClose, initialProjectId }: CreateTas
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
 
+    let finalProjectId: number | null = projectId ? Number(projectId) : null;
+
+    // Если проект не выбран — ищем или создаем "Без проекта"
+    if (!finalProjectId) {
+      try {
+        const defaultProject = await getOrCreateDefaultProject();
+        finalProjectId = defaultProject.id;
+      } catch (error) {
+        console.error("Не удалось получить дефолтный проект", error);
+        // Если не удалось, можно либо прервать создание, либо отправить null (зависит от логики бэка)
+        return; 
+      }
+    }
     createMutation.mutate({
       name: name.trim(),
       start: new Date().toISOString(),
       end: null,
-      project_id: projectId ? Number(projectId) : null,
+      project_id: finalProjectId, // <--- Отправляем ID дефолтного проекта
       planned_until: deadline ? new Date(deadline).toISOString() : null,
     });
   };

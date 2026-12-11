@@ -50,8 +50,8 @@ pub struct StatsTimeline {
 #[derive(sqlx::FromRow)]
 pub struct StatsTimelineRow {
     pub date: DateTime<Utc>,
-    #[sqlx(flatten)]
-    pub object_value: StatsObjectValue,
+    pub name: Option<String>, 
+    pub value: Option<f64>,
 }
 
 #[derive(Serialize)]

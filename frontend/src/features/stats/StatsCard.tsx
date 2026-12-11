@@ -79,14 +79,14 @@ export function StatsCard() {
         display: 'flex', 
         flex: 1, 
         padding: '1rem', 
-        gap: '1.5rem', // Расстояние между графиком и списком
+        gap: '1.5rem',
         minHeight: 0,
-        alignItems: 'center' // Центрируем по вертикали
+        alignItems: 'center'
       }}>
         
-        {/* ЛЕВАЯ ЧАСТЬ (Диаграмма) - фиксированная ширина */}
+        {/*левая часть */}
         <div style={{ 
-          width: '200px', // <--- Фиксированная ширина для прижатия влево
+          width: '200px',
           height: '200px', 
           flexShrink: 0 
         }}>
@@ -129,12 +129,12 @@ export function StatsCard() {
           )}
         </div>
 
-        {/* ПРАВАЯ ЧАСТЬ (Сумма и Список) */}
+        {/* правая часть */}
         <div style={{ 
           flex: 1, 
           display: 'flex', 
           flexDirection: 'column', 
-          minWidth: 0, // <--- Важно, чтобы flex-элемент мог сжиматься
+          minWidth: 0,
           height: '100%' 
         }}>
           
@@ -169,7 +169,7 @@ export function StatsCard() {
                   fontSize: '0.9rem', 
                   whiteSpace: 'nowrap', 
                   overflow: 'hidden', 
-                  textOverflow: 'ellipsis' // <--- Добавляет троеточие
+                  textOverflow: 'ellipsis'
                 }}>
                   {item.name}
                 </span>
