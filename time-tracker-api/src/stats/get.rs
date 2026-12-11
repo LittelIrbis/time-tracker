@@ -5,7 +5,7 @@ use chrono::{DateTime, Utc};
 use axum::extract::Query;
 use axum::response::Json;
 use axum::extract::State;
-use sqlx::PgConnection;
+use sqlx::PgPool;
 
 use crate::AppState;
 use crate::app::operation::{OperationResult, OperationResultStatus};
@@ -13,9 +13,9 @@ use crate::stats::base::{
     Stats,
     StatsPeriod,
     StatsGroupBy,
+    StatsTimelineRow,
     StatsTimeline,
     StatsTotal,
-    StatsObjectValue,
     StatsMeta,
     StatsResult,
 };
@@ -26,6 +26,87 @@ const GET_STATS_400_RESULT: Json<StatsResult> = Json(StatsResult {
     stats: None,
 });
 
+
+async fn get_timeline_stats(
+    pool: &PgPool,
+    period: &StatsPeriod,
+    group_by: &StatsGroupBy,
+    period_start: DateTime<Utc>,
+    period_end: DateTime<Utc>,
+    project_id_filter: Option<i64>,
+    tag_id_filter: Option<i64>,
+) -> Result<Vec<StatsTimeline>, sqlx::Error> {
+
+    let (trunc, interval) = match period {
+        StatsPeriod::DAY => return Ok(vec![]),
+        StatsPeriod::WEEK | StatsPeriod::MONTH => ("day", "1 day"),
+        StatsPeriod::YEAR => ("month", "1 month"),
+    };
+
+    let (select_name, joins, group_id) = match group_by {
+        StatsGroupBy::TASKS => ("tasks.name", "", "tasks.id"),
+        StatsGroupBy::PROJECTS => (
+            "projects.name",
+            "JOIN projects ON projects.id = tasks.project_id",
+            "projects.id",
+        ),
+        StatsGroupBy::TAGS => (
+            "tags.name",
+            "JOIN task_tags ON task_tags.task_id = tasks.id \
+             JOIN tags ON tags.id = task_tags.tag_id",
+            "tags.id",
+        ),
+    };
+
+    let sql = format!("\
+        SELECT \
+            b.bucket AS date, \
+            {select_name} AS name, \
+            ROUND(SUM(EXTRACT(EPOCH FROM \
+                LEAST(records.end_time, b.bucket + interval '{interval}', $2) \
+                - GREATEST(records.start_time, b.bucket, $1) \
+            )) / 3600, 1)::float8 AS value \
+        FROM generate_series( \
+            date_trunc('{trunc}', $1::timestamptz, 'UTC'), \
+            $2::timestamptz, \
+            interval '{interval}' \
+        ) AS b(bucket) \
+        JOIN records \
+            ON records.start_time < b.bucket + interval '{interval}' \
+           AND records.end_time > b.bucket \
+        JOIN tasks ON tasks.id = records.task_id \
+        {joins} \
+        WHERE records.end_time IS NOT NULL \
+          AND records.start_time < $2 AND records.end_time > $1 \
+          AND ($3::bigint IS NULL OR tasks.project_id = $3) \
+          AND ($4::bigint IS NULL OR EXISTS ( \
+                SELECT 1 FROM task_tags tt \
+                WHERE tt.task_id = tasks.id AND tt.tag_id = $4)) \
+        GROUP BY b.bucket, {group_id}, {select_name} \
+        ORDER BY b.bucket, {select_name}");
+
+    let rows = sqlx::query_as::<_, StatsTimelineRow>(&sql)
+        .bind(period_start)
+        .bind(period_end)
+        .bind(project_id_filter)
+        .bind(tag_id_filter)
+        .fetch_all(pool)
+        .await?;
+
+    let mut timeline: Vec<StatsTimeline> = Vec::new();
+
+    for row in rows {
+        match timeline.last_mut() {
+            Some(last) if last.date == row.date => last.objects.push(row.object_value),
+            _ => timeline.push(StatsTimeline {
+                date: row.date,
+                objects: vec![row.object_value],
+            }),
+        }
+    }
+
+    Ok(timeline)
+}
 
 pub async fn get_stats(
     State(state): State<Arc<AppState>>,
@@ -68,11 +149,16 @@ pub async fn get_stats(
     };
 
     let get_value_from_records = "\
-        ROUND(SUM(EXTRACT( \
-            EPOCH FROM records.end_time - records.start_time)) / 3600, 1 \
-        )::float8 AS value";
+        ROUND(SUM(EXTRACT(EPOCH FROM \
+            LEAST(records.end_time, $2) - GREATEST(records.start_time, $1) \
+        )) / 3600, 1)::float8 AS value";
 
-    let period_filter_sql = " AND records.start_time < $2 AND records.end_time > $1";
+    let period_filter_sql = " \
+        AND records.start_time < $2 AND records.end_time > $1 \
+        AND ($3::bigint IS NULL OR tasks.project_id = $3) \
+        AND ($4::bigint IS NULL OR EXISTS ( \
+            SELECT 1 FROM task_tags tt \
+            WHERE tt.task_id = tasks.id AND tt.tag_id = $4))";
 
     let now = Utc::now();
 
@@ -129,7 +215,21 @@ pub async fn get_stats(
     }.as_str())
         .bind(period_start_time)
         .bind(period_end_time)
+        .bind(project_id_filter)
+        .bind(tag_id_filter)
         .fetch_all(&state.db_pool)
+        .await
+        .unwrap();
+
+    let timeline_stats = get_timeline_stats(
+            &state.db_pool,
+            &period,
+            &group_by,
+            period_start_time,
+            period_end_time,
+            project_id_filter,
+            tag_id_filter,
+        )
         .await
         .unwrap();
 
@@ -143,15 +243,7 @@ pub async fn get_stats(
                 tag_id_filter,
             },
             total: total_object_values,
-            timeline: vec![
-                // TODO: add implementation
-                StatsTimeline {
-                    date: DateTime::parse_from_rfc3339(
-                        "2026-10-05T13:18:16.480403+00:00",
-                    ).unwrap().into(),
-                    objects: vec![],
-                },
-            ],
+            timeline: timeline_stats,
         }),
     })
 }

@@ -47,6 +47,13 @@ pub struct StatsTimeline {
     pub objects: Vec<StatsObjectValue>,
 }
 
+#[derive(sqlx::FromRow)]
+pub struct StatsTimelineRow {
+    pub date: DateTime<Utc>,
+    #[sqlx(flatten)]
+    pub object_value: StatsObjectValue,
+}
+
 #[derive(Serialize)]
 pub struct Stats {
     pub meta: StatsMeta,
