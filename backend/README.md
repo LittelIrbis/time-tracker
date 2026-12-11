@@ -1,7 +1,7 @@
 ### How to run?
 
-1. Clone repo and cd into `time-tracker-api` dir:
-    `git clone https://github.com/LittelIrbis/time-tracker.git && cd time-tracker-api`
+1. Clone repo and cd into `backend` dir:
+    `git clone https://github.com/LittelIrbis/time-tracker.git && cd backend`
 2. Install [cargo](https://doc.rust-lang.org/cargo/getting-started/installation.html)
 3. Create an `.env` file and fill the values:
 ```
