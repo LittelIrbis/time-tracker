@@ -32,18 +32,18 @@
 
 ### Backend
 
-**Требования:** Установленный Rust (Cargo), PostgreSQL.
+**Требования:** доступная для подключения база данных PostgreSQL.
 
-1. Клонируйте репозиторий и перейдите в папку `backend`:
+1. Установите [cargo](https://doc.rust-lang.org/cargo/getting-started/installation.html)
+
+2. Клонируйте репозиторий и перейдите в папку `backend`:
 
 ```bat
 git clone https://github.com/LittelIrbis/time-tracker.git && cd backend
 ```
 
-2. Установите [cargo](https://doc.rust-lang.org/cargo/getting-started/installation.html)
-
 3. Создайте `.env` файл с содержанием:
-   
+
 ```bat
 # Пример: postgres://postgres:postgres@localhost:5432/time-tracker
 DATABASE_URL=postgres://<user>:<password>C@<db_host>:<db_port>/<db_name>
