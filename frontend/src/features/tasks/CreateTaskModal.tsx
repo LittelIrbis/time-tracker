@@ -4,6 +4,8 @@ import { getOrCreateDefaultProject } from '../../shared/utils/defaultProject';
 
 import { createTask } from '../../shared/api/tasks';
 import { getProjects } from '../../shared/api/projects';
+import { getTags } from '../../shared/api/tags';
+import { TagSelector } from '../../shared/ui/TagSelector';
 
 interface CreateTaskModalProps {
   isOpen: boolean;
@@ -13,11 +15,20 @@ interface CreateTaskModalProps {
 
 export function CreateTaskModal({ isOpen, onClose, initialProjectId }: CreateTaskModalProps) {
   const queryClient = useQueryClient();
+  const { data: tags = [] } = useQuery({ queryKey: ['tags'], queryFn: getTags });
+  const [selectedTagIds, setSelectedTagIds] = useState<number[]>([]);
   
   // Состояния формы
   const [name, setName] = useState('');
   const [deadline, setDeadline] = useState('');
   const [projectId, setProjectId] = useState<string>(initialProjectId ? String(initialProjectId) : '');
+  
+  const toggleTag = (tagId: number) => {
+    setSelectedTagIds(prev => 
+      prev.includes(tagId) ? prev.filter(id => id !== tagId) : [...prev, tagId]
+    );
+  };
+
 
   // Обновление информации
   useEffect(() => {
@@ -66,8 +77,9 @@ export function CreateTaskModal({ isOpen, onClose, initialProjectId }: CreateTas
       name: name.trim(),
       start: new Date().toISOString(),
       end: null,
-      project_id: finalProjectId, // <--- Отправляем ID дефолтного проекта
+      project_id: finalProjectId,
       planned_until: deadline ? new Date(deadline).toISOString() : null,
+      tag_ids: selectedTagIds,
     });
   };
 
@@ -147,6 +159,11 @@ export function CreateTaskModal({ isOpen, onClose, initialProjectId }: CreateTas
               Не удалось создать задачу
             </p>
           )}
+
+          <div>
+            <label style={labelStyle}>Теги</label>
+            <TagSelector selectedIds={selectedTagIds} onChange={setSelectedTagIds} />
+          </div>
 
           {/* Кнопки */}
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '1rem' }}>

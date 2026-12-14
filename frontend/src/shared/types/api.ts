@@ -7,6 +7,7 @@ export interface Task {
   project_id: number | null;
   planned_until: string | null;
   is_completed: boolean;
+  tags: Tag[];
 }
 
 export interface CreateTaskPayload {
@@ -15,6 +16,7 @@ export interface CreateTaskPayload {
   end: string | null;
   project_id?: number | null;
   planned_until?: string | null;
+  tag_ids?: number[];
 }
 
 export interface UpdateTaskResult {

@@ -5,6 +5,7 @@ import { getOrCreateDefaultProject } from '../../shared/utils/defaultProject';
 import { updateTask } from '../../shared/api/tasks';
 import { getProjects } from '../../shared/api/projects';
 import type { Task } from '../../shared/types/api';
+import { TagSelector } from '../../shared/ui/TagSelector';
 
 interface EditTaskModalProps {
   task: Task | null;
@@ -17,6 +18,7 @@ export function EditTaskModal({ task, onClose }: EditTaskModalProps) {
   const [name, setName] = useState('');
   const [projectId, setProjectId] = useState<string>('');
   const [deadline, setDeadline] = useState('');
+  const [selectedTagIds, setSelectedTagIds] = useState<number[]>([]);
 
   const { data: projects = [] } = useQuery({ queryKey: ['projects'], queryFn: getProjects });
 
@@ -26,6 +28,15 @@ export function EditTaskModal({ task, onClose }: EditTaskModalProps) {
       setName(task.name);
       setProjectId(task.project_id ? String(task.project_id) : '');
       setDeadline(task.planned_until ? task.planned_until.slice(0, 16) : '');
+    }
+  }, [task]);
+
+  useEffect(() => {
+    if (task) {
+      setName(task.name);
+      setProjectId(task.project_id ? String(task.project_id) : '');
+      setDeadline(task.planned_until ? task.planned_until.slice(0, 16) : '');
+      setSelectedTagIds(task.tags?.map(t => t.id) || []);
     }
   }, [task]);
 
@@ -61,6 +72,7 @@ export function EditTaskModal({ task, onClose }: EditTaskModalProps) {
       new_name: name.trim(),
       new_project_id: finalProjectId, // <--- Отправляем ID дефолтного проекта
       new_planned_until: deadline ? new Date(deadline).toISOString() : null,
+      new_tag_ids: selectedTagIds,
     });
   };
 
@@ -120,6 +132,11 @@ export function EditTaskModal({ task, onClose }: EditTaskModalProps) {
               ))}
             </select>
 
+          </div>
+          
+          <div>
+            <label style={labelStyle}>Теги</label>
+            <TagSelector selectedIds={selectedTagIds} onChange={setSelectedTagIds} />
           </div>
 
           <div>

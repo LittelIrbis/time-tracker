@@ -188,12 +188,12 @@ export function StatisticsPage() {
               <option value="TAGS">Теги</option>
             </select>
             
-            {/* <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <div style={{ display: 'flex', gap: '0.5rem' }}>
               <select value={selectedProject} onChange={e => setSelectedProject(e.target.value)} style={{ ...selectStyle, flex: 1, fontSize: '1rem', padding: '0.5rem' }}>
                 <option value="all">Все проекты</option>
                 {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
-            </div> */}
+            </div>
           </div>
 
           <div style={{ flex: 1, background: 'var(--color-bg-panel)', borderRadius: '12px', border: '1px solid var(--color-border)', padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem', overflowY: 'auto' }}>

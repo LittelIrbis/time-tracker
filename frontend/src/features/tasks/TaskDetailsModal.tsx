@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Task, Project } from '../../shared/types/api';
 import { deleteTask, getTasks } from '../../shared/api/tasks';
 import { EditTaskModal } from './EditTaskModal';
+import { getRecords } from '../../shared/api/records';
 
 import { format } from 'date-fns';
 import { ru } from 'date-fns/locale';
@@ -20,9 +21,28 @@ export function TaskDetailsModal({ task: initialTask, project, onClose }: TaskDe
 
   // Загрузка списка актуальных задач
   const { data: allTasks = [] } = useQuery({ queryKey: ['tasks'], queryFn: getTasks });
-  
+  const { data: allRecords = [] } = useQuery({ queryKey: ['records'], queryFn: getRecords });
+
   // Поиск актуальной версии задачи по ID
   const task = allTasks.find(t => t.id === initialTask?.id) || initialTask;
+
+  const taskRecords = allRecords.filter(r => r.task_id === task?.id);
+  
+  const totalSeconds = taskRecords.reduce((acc, record) => {
+    const start = new Date(record.start_time).getTime();
+    const end = record.end_time ? new Date(record.end_time).getTime() : new Date().getTime();
+    const duration = Math.max(0, Math.floor((end - start) / 1000));
+    return acc + duration;
+  }, 0);
+
+  // Форматирование в "Чч Мм" или "Мм Сс"
+  const formatTotalTime = (secs: number) => {
+    const h = Math.floor(secs / 3600);
+    const m = Math.floor((secs % 3600) / 60);
+    const s = secs % 60;
+    if (h > 0) return `${h}ч ${m}м`;
+    return `${m}м ${s}с`;
+  };
 
   const deleteMutation = useMutation({
     mutationFn: deleteTask,
@@ -129,6 +149,26 @@ export function TaskDetailsModal({ task: initialTask, project, onClose }: TaskDe
             marginBottom: '2rem' 
           }}>
 
+            {task.tags && task.tags.length > 0 && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.5rem' }}>
+                {task.tags.map(tag => (
+                  <span key={tag.id} style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.25rem',
+                    background: 'var(--color-bg-input)',
+                    padding: '0.2rem 0.6rem',
+                    borderRadius: '12px',
+                    fontSize: '0.8rem',
+                    color: 'var(--color-text-main)',
+                  }}>
+                    <span style={{ width: 8, height: 8, borderRadius: '50%', background: tag.color }} />
+                    {tag.name}
+                  </span>
+                ))}
+              </div>
+            )}
+
             <div style={{ 
               display: 'flex', 
               justifyContent: 'space-between', 
@@ -165,6 +205,14 @@ export function TaskDetailsModal({ task: initialTask, project, onClose }: TaskDe
               </span>
 
             </div>
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--color-border)', paddingBottom: '0.5rem' }}>
+              <span style={{ color: 'var(--color-text-muted)' }}>Время выполнения:</span>
+              <span style={{ color: 'var(--color-text-main)', fontWeight: 600 }}>
+                {totalSeconds > 0 ? formatTotalTime(totalSeconds) : '0м'}
+              </span>
+            </div>
+
           </div>
 
           {/* Кнопки */}

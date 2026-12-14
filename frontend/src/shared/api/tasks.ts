@@ -21,6 +21,7 @@ export async function updateTask(payload: {
   new_project_id?: number | null;
   new_planned_until?: string | null;
   new_is_completed?: boolean;
+  new_tag_ids?: number[];
 }): Promise<UpdateTaskResult> {
   const { data } = await api.post<UpdateTaskResult>('/tasks/update', payload);
   return data;
