@@ -7,7 +7,6 @@ export async function getStats(
   project_id_filter?: number | null,
   tag_id_filter?: number | null
 ): Promise<StatsResult> {
-  
   const params = new URLSearchParams({
     period,
     group_by,

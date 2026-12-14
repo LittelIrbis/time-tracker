@@ -1,8 +1,13 @@
 import { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Layout } from '../app/Layout';
+
 import { getStats } from '../shared/api/stats';
 import { getProjects } from '../shared/api/projects';
+import { getTags } from '../shared/api/tags';
+import { getTasks } from '../shared/api/tasks';
+import { adjustColor } from '../shared/utils/colors';
+
 import type { StatsPeriod, StatsGroupBy } from '../shared/types/api';
 import { format, parseISO } from 'date-fns';
 import { ru } from 'date-fns/locale';
@@ -20,14 +25,24 @@ export function StatisticsPage() {
   const [period, setPeriod] = useState<StatsPeriod>('WEEK');
   const [displayBy, setDisplayBy] = useState<StatsGroupBy>('PROJECTS');
   const [isListExpanded, setIsListExpanded] = useState(false);
+  const { data: tasks = [] } = useQuery({ queryKey: ['tasks'], queryFn: getTasks });
+  
+  // Фильтры
   const [selectedProject, setSelectedProject] = useState<string>('all');
+  const [selectedTag, setSelectedTag] = useState<string>('all'); // <--- Новое состояние
 
   const { data: projects = [] } = useQuery({ queryKey: ['projects'], queryFn: getProjects });
+  const { data: tags = [] } = useQuery({ queryKey: ['tags'], queryFn: getTags }); // <--- Загрузка тегов
 
-  // 1. Запрос к бэкенду
+  // 1. Запрос к бэкенду с учетом всех фильтров
   const { data: statsResponse, isLoading } = useQuery({
-    queryKey: ['stats', period, displayBy, selectedProject],
-    queryFn: () => getStats(period, displayBy, selectedProject !== 'all' ? Number(selectedProject) : null)
+    queryKey: ['stats', period, displayBy, selectedProject, selectedTag],
+    queryFn: () => getStats(
+      period, 
+      displayBy, 
+      selectedProject !== 'all' ? Number(selectedProject) : null,
+      selectedTag !== 'all' ? Number(selectedTag) : null
+    )
   });
 
   const stats = statsResponse?.stats;
@@ -35,17 +50,50 @@ export function StatisticsPage() {
   // 2. Словарь цветов: Название -> Цвет
   const colorMap = useMemo(() => {
     const map: Record<string, string> = {};
-    if (stats?.total) {
+    if (!stats?.total) return map;
+
+    if (displayBy === 'PROJECTS') {
+      // Если группируем по проектам, просто берем цвет из total
       stats.total.forEach((item, index) => {
-        // Если цвет черный (заглушка), берем цвет из палитры
+        const color = item.color === '#000000' || !item.color 
+          ? DEFAULT_COLORS[index % DEFAULT_COLORS.length] 
+          : item.color;
+        map[item.name] = color;
+      });
+    } else if (displayBy === 'TASKS') {
+      // Для задач: группируем по проектам и даем оттенки
+      const tasksByProject: Record<string, string[]> = {};
+      stats.total.forEach(item => {
+        const task = tasks.find(t => t.name === item.name);
+        const projectId = task?.project_id || -1;
+        if (!tasksByProject[projectId]) tasksByProject[projectId] = [];
+        tasksByProject[projectId].push(item.name);
+      });
+
+      // Для каждого проекта берем базовый цвет и генерируем оттенки
+      Object.entries(tasksByProject).forEach(([projectIdStr, taskNames]) => {
+        const projectId = Number(projectIdStr);
+        const project = projects.find(p => p.id === projectId);
+        const baseColor = project?.color || '#7c4dff';
+
+        taskNames.forEach((taskName, index) => {
+          // Меняем яркость: +10%, -10%, +20% и т.д.
+          const shade = ((index % 5) - 2) * 10; // -20, -10, 0, 10, 20
+          map[taskName] = adjustColor(baseColor, shade);
+        });
+      });
+    } else {
+      // Для тегов — как есть
+      stats.total.forEach((item, index) => {
         const color = item.color === '#000000' || !item.color 
           ? DEFAULT_COLORS[index % DEFAULT_COLORS.length] 
           : item.color;
         map[item.name] = color;
       });
     }
+
     return map;
-  }, [stats]);
+  }, [stats, displayBy, tasks, projects]);
 
   // 3. Данные для пирога (переводим часы в минуты)
   const pieData = useMemo(() => {
@@ -53,10 +101,10 @@ export function StatisticsPage() {
     return stats.total
       .map((item, index) => ({
         ...item,
-        value: Number((item.value * 60).toFixed(1)), // <--- Часы в минуты
+        value: Number((item.value * 60).toFixed(1)),
         color: colorMap[item.name] || DEFAULT_COLORS[index % DEFAULT_COLORS.length]
       }))
-      .filter(item => item.value > 0) // Убираем нулевые проекты
+      .filter(item => item.value > 0)
       .sort((a, b) => b.value - a.value);
   }, [stats, colorMap]);
 
@@ -181,17 +229,37 @@ export function StatisticsPage() {
 
         {/* ПРАВАЯ ЧАСТЬ (Списки и фильтры) */}
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-            <select value={displayBy} onChange={e => setDisplayBy(e.target.value as StatsGroupBy)} style={{ ...selectStyle, fontSize: '1.1rem', padding: '0.75rem 1rem' }}>
+            {/* Основной выбор: Проекты / Задачи / Теги */}
+            <select 
+              value={displayBy} 
+              onChange={e => setDisplayBy(e.target.value as StatsGroupBy)} 
+              style={{ ...selectStyle, fontSize: '1.1rem', padding: '0.75rem 1rem' }}
+            >
               <option value="PROJECTS">Проекты</option>
               <option value="TASKS">Задачи</option>
               <option value="TAGS">Теги</option>
             </select>
             
+            {/* Дополнительные фильтры: Проект и Тег */}
             <div style={{ display: 'flex', gap: '0.5rem' }}>
-              <select value={selectedProject} onChange={e => setSelectedProject(e.target.value)} style={{ ...selectStyle, flex: 1, fontSize: '1rem', padding: '0.5rem' }}>
+              <select 
+                value={selectedProject} 
+                onChange={e => setSelectedProject(e.target.value)} 
+                style={{ ...selectStyle, flex: 1, fontSize: '0.9rem', padding: '0.5rem' }}
+              >
                 <option value="all">Все проекты</option>
                 {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </select>
+
+              <select 
+                value={selectedTag} 
+                onChange={e => setSelectedTag(e.target.value)} 
+                style={{ ...selectStyle, flex: 1, fontSize: '0.9rem', padding: '0.5rem' }}
+              >
+                <option value="all">Все теги</option>
+                {tags.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
               </select>
             </div>
           </div>
