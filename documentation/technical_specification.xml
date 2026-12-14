@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE ISSPECS [
+  <!ELEMENT ISSPECS   (DESCRIPTION, DATA, ROLES, TECHSPEC)>
+  <!ELEMENT DESCRIPTION (TITLE,SUBJ)>
+  <!ELEMENT TITLE    (#PCDATA)>
+  <!ELEMENT SUBJ     (#PCDATA)>
+
+  <!ELEMENT DATA     (ENTITY+,RELATIONSHIP+,CONSTRAINT+)>
+  <!ELEMENT ENTITY   (PROPERTY+)>
+  <!ATTLIST ENTITY   ent_id ID #REQUIRED>
+  <!ELEMENT PROPERTY (#PCDATA)>
+  <!ELEMENT RELATIONSHIP (PROPERTY*)>
+  <!ATTLIST RELATIONSHIP ent_ids IDREFS #REQUIRED >
+
+  <!ELEMENT CONSTRAINT (#PCDATA)>
+
+  <!ELEMENT ROLES    (ROLE+)>
+  <!ELEMENT ROLE     (TITLE, RESPONSIBILITY+,TOTALUSERS)>
+  <!ELEMENT RESPONSIBILITY  (#PCDATA)>
+  <!ELEMENT TOTALUSERS (#PCDATA)>
+
+  <!ELEMENT TECHSPEC (TYPE,DEVTOOLS,DBMS,TESTING)>
+  <!ELEMENT TYPE     (#PCDATA)>
+  <!ELEMENT DEVTOOLS (DEV+)>
+  <!ELEMENT DEV      (#PCDATA)>
+  <!ELEMENT DBMS     (TITLE,VERSION,REASONING)>
+  <!ELEMENT VERSION  (#PCDATA)>
+  <!ELEMENT REASONING  (#PCDATA)>
+  <!ELEMENT TESTING (TEST+)>
+  <!ELEMENT TEST (#PCDATA)>
+]>
+
+<ISSPECS>
+
+  <DESCRIPTION>
+    <TITLE>Time Tracker</TITLE>
+    <SUBJ>
+      Веб-приложение для управления задачами и учёта времени. Пользователь создаёт проекты и задачи,
+      привязывает теги, запускает таймер активности, просматривает записи времени и статистику
+      по проектам, задачам и тегам.
+    </SUBJ>
+  </DESCRIPTION>
+
+  <DATA>
+    <ENTITY ent_id="tasks">
+      <PROPERTY>id — уникальный идентификатор задачи</PROPERTY>
+      <PROPERTY>name — название задачи</PROPERTY>
+      <PROPERTY>start — время начала</PROPERTY>
+      <PROPERTY>end — время окончания (может быть NULL)</PROPERTY>
+      <PROPERTY>project_id — ссылка на проект (может быть NULL)</PROPERTY>
+      <PROPERTY>planned_until — дедлайн задачи (может быть NULL)</PROPERTY>
+      <PROPERTY>is_completed — флаг выполнения</PROPERTY>
+    </ENTITY>
+
+    <ENTITY ent_id="projects">
+      <PROPERTY>id — уникальный идентификатор проекта</PROPERTY>
+      <PROPERTY>name — название проекта</PROPERTY>
+      <PROPERTY>color — цвет проекта (HEX)</PROPERTY>
+      <PROPERTY>created_at — дата создания</PROPERTY>
+      <PROPERTY>default_deadline — дедлайн по умолчанию для задач</PROPERTY>
+      <PROPERTY>description — описание проекта</PROPERTY>
+    </ENTITY>
+
+    <ENTITY ent_id="tags">
+      <PROPERTY>id — уникальный идентификатор тега</PROPERTY>
+      <PROPERTY>name — название тега</PROPERTY>
+      <PROPERTY>color — цвет тега (HEX)</PROPERTY>
+    </ENTITY>
+
+    <ENTITY ent_id="task_tags">
+      <PROPERTY>task_id — ссылка на задачу</PROPERTY>
+      <PROPERTY>tag_id — ссылка на тег</PROPERTY>
+    </ENTITY>
+
+    <ENTITY ent_id="records">
+      <PROPERTY>id — уникальный идентификатор записи</PROPERTY>
+      <PROPERTY>task_id — ссылка на задачу</PROPERTY>
+      <PROPERTY>start_time — время начала записи</PROPERTY>
+      <PROPERTY>end_time — время окончания записи (NULL, если запись активна)</PROPERTY>
+    </ENTITY>
+
+    <RELATIONSHIP ent_ids="projects tasks">
+      <PROPERTY>Один проект содержит много задач (1:N)</PROPERTY>
+      <PROPERTY>project_id в tasks ссылается на projects.id</PROPERTY>
+    </RELATIONSHIP>
+
+    <RELATIONSHIP ent_ids="tasks tags">
+      <PROPERTY>Задачи и теги связаны многие-ко-многим (M:N) через task_tags</PROPERTY>
+    </RELATIONSHIP>
+
+    <RELATIONSHIP ent_ids="tasks records">
+      <PROPERTY>Одна задача может иметь много записей времени (1:N)</PROPERTY>
+      <PROPERTY>task_id в records ссылается на tasks.id</PROPERTY>
+    </RELATIONSHIP>
+
+    <RELATIONSHIP ent_ids="tasks task_tags">
+      <PROPERTY>task_tags связывает задачи и теги</PROPERTY>
+    </RELATIONSHIP>
+
+    <RELATIONSHIP ent_ids="tags task_tags">
+      <PROPERTY>task_tags связывает теги и задачи</PROPERTY>
+    </RELATIONSHIP>
+
+
+    <CONSTRAINT>
+      Если запись длится более 8 часов, она автоматически завершается.
+    </CONSTRAINT>
+    <CONSTRAINT>
+      Задачи без указанного проекта привязываются к проекту «Без проекта».
+    </CONSTRAINT>
+    <CONSTRAINT>
+      При удалении задачи связанные записи времени и связи с тегами удаляются (ON DELETE CASCADE).
+    </CONSTRAINT>
+  </DATA>
+
+  <ROLES>
+    <ROLE>
+      <TITLE>Пользователь трекера</TITLE>
+      <RESPONSIBILITY>Создаёт проекты, задачи и теги</RESPONSIBILITY>
+      <RESPONSIBILITY>Запускает и останавливает таймер активности</RESPONSIBILITY>
+      <RESPONSIBILITY>Создает, просматривает и редактирует записи времени</RESPONSIBILITY>
+      <RESPONSIBILITY>Создает, просматривает и редактирует задачи</RESPONSIBILITY>
+      <RESPONSIBILITY>Создает, просматривает и редактирует проекты</RESPONSIBILITY>
+      <RESPONSIBILITY>Просматривает статистику с фильтрацией по периоду, проекту и тегу</RESPONSIBILITY>
+      <TOTALUSERS>1</TOTALUSERS>
+    </ROLE>
+  </ROLES>
+
+  <TECHSPEC>
+    <TYPE>Веб-приложение (SPA + REST API)</TYPE>
+
+    <DEVTOOLS>
+      <DEV>React + TypeScript + Vite</DEV>
+      <DEV>React Query (TanStack Query)</DEV>
+      <DEV>Recharts</DEV>
+      <DEV>Axios</DEV>
+      <DEV>date-fns</DEV>
+      <DEV>Rust + Axum</DEV>
+      <DEV>SQLx</DEV>
+      <DEV>GitHub Actions</DEV>
+    </DEVTOOLS>
+
+    <DBMS>
+      <TITLE>PostgreSQL</TITLE>
+      <VERSION>16</VERSION>
+      <REASONING>
+        Реляционная СУБД с поддержкой большого количества типа данных, внешних ключей, каскадного удаления
+        и агрегатных функций, удобна для хранения задач, проектов, тегов и записей времени,
+        а также для построения статистики.
+      </REASONING>
+    </DBMS>
+
+    <TESTING>
+      <TEST>Ручное тестирование пользовательских сценариев: создание проекта, задачи, запуск и остановка таймера, просмотр записей и статистики</TEST>
+    </TESTING>
+  </TECHSPEC>
+
+</ISSPECS>

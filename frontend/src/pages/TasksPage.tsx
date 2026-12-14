@@ -33,10 +33,10 @@ export function TasksPage() {
 
     // Фильтр по статусу
      if (statusFilter === 'planned') {
-    result = result.filter(t => !t.is_completed);
-  } else if (statusFilter === 'completed') {
-    result = result.filter(t => t.is_completed);
-  }
+      result = result.filter(t => !t.is_completed);
+    } else if (statusFilter === 'completed') {
+      result = result.filter(t => t.is_completed);
+    }
 
     // Фильтр по проекту
     if (projectFilter !== 'all') {
@@ -102,10 +102,6 @@ export function TasksPage() {
     return <span>{hours} ч.</span>;
   };
 
-  if (isLoadingTasks || isLoadingProjects) {
-    return <Layout title="Задачи"><p style={{ color: 'var(--color-text-main)' }}>Загрузка...</p></Layout>;
-  }
-
   const queryClient = useQueryClient();
 
   const toggleMutation = useMutation({
@@ -115,6 +111,10 @@ export function TasksPage() {
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
     },
   });
+
+    if (isLoadingTasks || isLoadingProjects) {
+    return <Layout title="Задачи"><p style={{ color: 'var(--color-text-main)' }}>Загрузка...</p></Layout>;
+  }
 
   return (
     <Layout title="Задачи">
