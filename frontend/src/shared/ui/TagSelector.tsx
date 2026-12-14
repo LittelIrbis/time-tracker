@@ -26,10 +26,10 @@ export function TagSelector({ selectedIds, onChange }: TagSelectorProps) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Выбранные теги (объекты)
+  // Выбранные теги
   const selectedTags = tags.filter(t => selectedIds.includes(t.id));
 
-  // Теги для показа в выпадающем списке (не выбранные + фильтр по поиску)
+  // Теги для показа в выпадающем списке
   const availableTags = tags
     .filter(t => !selectedIds.includes(t.id))
     .filter(t => t.name.toLowerCase().includes(search.toLowerCase()));

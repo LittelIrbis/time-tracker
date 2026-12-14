@@ -13,9 +13,8 @@ export function hexToRgba(hex: string, alpha: number = 1): string {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
-// hexToRgba у тебя уже есть. Добавим функцию для осветления/затемнения
+// Затемнение цвета
 export function adjustColor(hex: string, percent: number): string {
-  // percent > 0 — осветляет, < 0 — затемняет
   let c = hex.substring(1).split('');
   if (c.length === 3) c = [c[0], c[0], c[1], c[1], c[2], c[2]];
   

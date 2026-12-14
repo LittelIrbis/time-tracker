@@ -33,7 +33,6 @@ export function formatDuration(startIso: string, endIso: string | null): string 
   return `${minutes}:${pad(seconds)}`;
 }
 
-
 // Заголовок для группировки по дням
 export function getDayLabel(isoString: string): string {
   const date = new Date(isoString);
