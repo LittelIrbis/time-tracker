@@ -40,3 +40,95 @@ pub async fn list_tasks(State(state): State<Arc<AppState>>) -> Json<Vec<Task>> {
 
     Json(tasks)
 }
+
+#[cfg(test)]
+mod tests {
+
+    use super::*;
+
+    use chrono::{TimeDelta, DurationRound};
+    use sqlx::PgPool;
+
+    use crate::app::state::AppState;
+
+    async fn create_tasks(pool: &PgPool) -> Vec<Task> {
+        // we should truncate due to Postgres stores timestamps with microsecond precision, while
+        // chrono uses nanoseconds
+        let now = chrono::Utc::now().duration_trunc(TimeDelta::microseconds(1)).unwrap();
+
+        let tasks = vec![
+            Task {
+                id: 1,
+                name: String::from("first"),
+                start: now,
+                end: None,
+                project_id: None,
+                planned_until: None,
+                is_completed: false,
+                tags: vec![],
+            },
+            Task {
+                id: 2,
+                name: String::from("second"),
+                start: now,
+                end: Some(now + chrono::Duration::hours(1)),
+                project_id: None,
+                planned_until: None,
+                is_completed: false,
+                tags: vec![],
+            },
+            Task {
+                id: 3,
+                name: String::from("third"),
+                start: now,
+                end: Some(now + chrono::Duration::minutes(30)),
+                project_id: None,
+                planned_until: Some(now + chrono::Duration::hours(2)),
+                is_completed: true,
+                tags: vec![],
+            },
+        ];
+
+        for task in &tasks {
+            sqlx::query(
+                "INSERT INTO tasks \
+                (id, name, start, \"end\", project_id, planned_until, is_completed) \
+                VALUES ($1, $2, $3, $4, $5, $6, $7)"
+            )
+                .bind(task.id)
+                .bind(&task.name)
+                .bind(task.start)
+                .bind(task.end)
+                .bind(task.project_id)
+                .bind(task.planned_until)
+                .bind(task.is_completed)
+                .execute(pool)
+                .await
+                .unwrap();
+        }
+
+        tasks
+    }
+
+    #[sqlx::test]
+    async fn list_all_exist_tasks_correctly(pool: PgPool) {
+
+        let db_tasks = create_tasks(&pool).await;
+
+        let state = Arc::new(AppState { db_pool: pool });
+
+        let tasks = list_tasks(State(state)).await;
+
+        assert_eq!(tasks.len(), db_tasks.len());
+
+        for (task, db_task) in tasks.iter().zip(db_tasks.iter()) {
+            assert_eq!(task.id, db_task.id);
+            assert_eq!(task.name, db_task.name);
+            assert_eq!(task.start, db_task.start);
+            assert_eq!(task.end, db_task.end);
+            assert_eq!(task.project_id, db_task.project_id);
+            assert_eq!(task.planned_until, db_task.planned_until);
+            assert_eq!(task.is_completed, db_task.is_completed);
+        }
+    }
+}
