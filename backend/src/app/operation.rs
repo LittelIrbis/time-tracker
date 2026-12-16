@@ -28,18 +28,16 @@ pub struct DeleteObject {
 pub async fn delete_object(
     table_name: &str,
     State(state): State<Arc<AppState>>,
-    Json(delete_project): Json<DeleteObject>,
+    Json(delete_object): Json<DeleteObject>,
 ) -> Json<OperationResult> {
 
-    match sqlx::query(format!("DELETE FROM {table_name} WHERE id = $1").as_str())
-        .bind(delete_project.id)
-        .fetch_one(&state.db_pool)
+    match sqlx::query(format!("DELETE FROM {table_name} WHERE id = $1 RETURNING id").as_str())
+        .bind(delete_object.id)
+        .fetch_optional(&state.db_pool)
         .await
     {
-        Ok(_) => Json(OperationResult { status: OperationResultStatus::Ok }),
-        Err(sqlx::Error::RowNotFound) => Json(OperationResult {
-            status: OperationResultStatus::NotFound,
-        }),
+        Ok(Some(_)) => Json(OperationResult { status: OperationResultStatus::Ok }),
+        Ok(None) => Json(OperationResult { status: OperationResultStatus::NotFound }),
         Err(_) => Json(OperationResult { status: OperationResultStatus::Error }),
     }
 }
