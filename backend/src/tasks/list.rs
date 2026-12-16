@@ -110,6 +110,11 @@ mod tests {
         tasks
     }
 
+    /// Test that listing tasks works correctly.
+    ///
+    /// Test checks that the returned from the function tasks have the same values as the tasks in
+    /// the database and that the number of tasks returned is the same as the number of tasks in
+    /// the database
     #[sqlx::test]
     async fn list_all_exist_tasks_correctly(pool: PgPool) {
 
