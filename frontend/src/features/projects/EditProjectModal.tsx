@@ -74,7 +74,8 @@ export function EditProjectModal({ project, onClose }: EditProjectModalProps) {
           Редактировать проект
           </h2>
 
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <form onSubmit={handleSubmit} 
+          style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           {/* Название */}
           <div>
             <label style={labelStyle}>Название *</label>
@@ -89,25 +90,37 @@ export function EditProjectModal({ project, onClose }: EditProjectModalProps) {
 
           {/* Цвет */}
           <div>
-            <label style={labelStyle}>Цвет проекта</label>
+            <label style={labelStyle}>
+              Цвет проекта
+            </label>
+
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-              
-              <input type="color" value={color} onChange={(e) => setColor(e.target.value)} style={{ width: '50px', height: '40px', padding: 0, border: 'none', background: 'transparent', cursor: 'pointer' }} />
-              
+              <input type="color" value={color} 
+                onChange={(e) => setColor(e.target.value)} 
+                style={{ width: '50px', height: '40px', padding: 0, border: 'none', background: 'transparent', cursor: 'pointer' }} 
+              />       
               <span style={{ color: 'var(--color-text-main)' }}>{color}</span>
             </div>
+
           </div>
 
           {/* Дедлайн */}
           <div>
-            <label style={labelStyle}>Дедлайн (по умолчанию для задач)</label>
-            <input type="datetime-local" value={deadline} onChange={(e) => setDeadline(e.target.value)} style={{ ...inputStyle, colorScheme: 'dark' }} />
+            <label style={labelStyle}>
+              Дедлайн (по умолчанию для задач)
+            </label>
+            <input type="datetime-local" value={deadline} 
+              onChange={(e) => setDeadline(e.target.value)} style={{ ...inputStyle, colorScheme: 'dark' }} 
+            />
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '1rem' }}>
-            <button type="button" onClick={onClose} style={btnSecondaryStyle}>Отмена</button>
+            <button type="button" onClick={onClose} style={btnSecondaryStyle}>
+              Отмена
+            </button>
             
-            <button type="submit" disabled={updateMutation.isPending || !name.trim()} style={{ ...btnPrimaryStyle, background: name.trim() ? 'var(--color-accent)' : 'var(--color-bg-input)' }}>
+            <button type="submit" disabled={updateMutation.isPending || !name.trim()} 
+              style={{ ...btnPrimaryStyle, background: name.trim() ? 'var(--color-accent)' : 'var(--color-bg-input)' }}>
               {updateMutation.isPending ? 'Сохранение...' : 'Сохранить'}
             </button>
             

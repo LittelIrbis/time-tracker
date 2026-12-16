@@ -1,65 +1,76 @@
 <mxfile host="65bd71144e">
     <diagram id="time-tracker-er" name="ER Diagram">
-        <mxGraphModel dx="842" dy="630" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+        <mxGraphModel dx="1127" dy="602" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
             <root>
                 <mxCell id="0"/>
                 <mxCell id="1" parent="0"/>
-                <mxCell id="projects" parent="1" style="whiteSpace=wrap;html=1;align=left;verticalAlign=top;rounded=0;strokeWidth=2;" value="projects&#xa;id&#xa;name&#xa;color&#xa;created_at&#xa;default_deadline&#xa;description" vertex="1">
-                    <mxGeometry height="150" width="180" x="80" y="120" as="geometry"/>
+                <mxCell id="projects" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=13;strokeWidth=2;fillColor=#e1d5e7;strokeColor=#9673a6;" value="&lt;b&gt;projects&lt;/b&gt;&lt;br&gt;────────&lt;br&gt;id: bigint (PK)&lt;br&gt;name: varchar(225)&lt;br&gt;color: varchar(7)&lt;br&gt;created_at: timestamptz&lt;br&gt;default_deadline: timestamptz&lt;br&gt;description: text" vertex="1">
+                    <mxGeometry height="160" width="240" x="40" y="200" as="geometry"/>
                 </mxCell>
-                <mxCell id="tasks" parent="1" style="whiteSpace=wrap;html=1;align=left;verticalAlign=top;rounded=0;strokeWidth=2;" value="tasks&#xa;id&#xa;name&#xa;start&#xa;end&#xa;project_id&#xa;planned_until&#xa;is_completed" vertex="1">
-                    <mxGeometry height="160" width="180" x="380" y="120" as="geometry"/>
+                <mxCell id="tasks" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=13;strokeWidth=2;fillColor=#e1d5e7;strokeColor=#9673a6;" value="&lt;b&gt;tasks&lt;/b&gt;&lt;br&gt;────────&lt;br&gt;id: bigint (PK)&lt;br&gt;name: varchar(511)&lt;br&gt;start: timestamptz&lt;br&gt;end: timestamptz (NULL)&lt;br&gt;project_id: bigint (FK)&lt;br&gt;planned_until: timestamptz (NULL)&lt;br&gt;is_completed: boolean" vertex="1">
+                    <mxGeometry height="160" width="240" x="480" y="200" as="geometry"/>
                 </mxCell>
-                <mxCell id="tags" parent="1" style="whiteSpace=wrap;html=1;align=left;verticalAlign=top;rounded=0;strokeWidth=2;" value="tags&#xa;id&#xa;name&#xa;color" vertex="1">
-                    <mxGeometry height="160" width="160" x="800" y="120" as="geometry"/>
+                <mxCell id="records" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=13;strokeWidth=2;fillColor=#e1d5e7;strokeColor=#9673a6;" value="&lt;b&gt;records&lt;/b&gt;&lt;br&gt;────────&lt;br&gt;id: bigint (PK)&lt;br&gt;task_id: bigint (FK)&lt;br&gt;start_time: timestamptz&lt;br&gt;end_time: timestamptz (NULL)" vertex="1">
+                    <mxGeometry height="130" width="240" x="480" y="520" as="geometry"/>
                 </mxCell>
-                <mxCell id="task_tags" parent="1" style="whiteSpace=wrap;html=1;align=left;verticalAlign=top;rounded=0;strokeWidth=2;" value="task_tags&#xa;task_id&#xa;tag_id" vertex="1">
-                    <mxGeometry height="100" width="160" x="800" y="400" as="geometry"/>
+                <mxCell id="tags" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=13;strokeWidth=2;fillColor=#e1d5e7;strokeColor=#9673a6;" value="&lt;b&gt;tags&lt;/b&gt;&lt;br&gt;────────&lt;br&gt;id: bigint (PK)&lt;br&gt;name: varchar(100)&lt;br&gt;color: varchar(7)" vertex="1">
+                    <mxGeometry height="160" width="200" x="920" y="200" as="geometry"/>
                 </mxCell>
-                <mxCell id="records" parent="1" style="whiteSpace=wrap;html=1;align=left;verticalAlign=top;rounded=0;strokeWidth=2;" value="records&#xa;id&#xa;task_id&#xa;start_time&#xa;end_time" vertex="1">
-                    <mxGeometry height="130" width="180" x="380" y="400" as="geometry"/>
+                <mxCell id="task_tags" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=13;strokeWidth=2;fillColor=#e1d5e7;strokeColor=#9673a6;" value="&lt;b&gt;task_tags&lt;/b&gt;&lt;br&gt;────────&lt;br&gt;task_id: bigint (PK,FK)&lt;br&gt;tag_id: bigint (PK,FK)" vertex="1">
+                    <mxGeometry height="120" width="200" x="920" y="520" as="geometry"/>
                 </mxCell>
-                <mxCell id="rel_project_task" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="содержит" vertex="1">
-                    <mxGeometry height="50" width="90" x="270" y="170" as="geometry"/>
+                <mxCell id="rel_projects_tasks" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;fontSize=12;fillColor=#d5e8d4;strokeColor=#82b366;" value="Содержит&lt;div&gt;&amp;nbsp;задачи&lt;br&gt;1 : N&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="80" width="120" x="320" y="240" as="geometry"/>
                 </mxCell>
-                <mxCell id="edge_pt_1" edge="1" parent="1" source="projects" style="endArrow=none;html=1;" target="rel_project_task">
+                <mxCell id="edge_pt_1" edge="1" parent="1" source="projects" style="endArrow=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" target="rel_projects_tasks">
                     <mxGeometry relative="1" as="geometry"/>
                 </mxCell>
-                <mxCell id="edge_pt_2" edge="1" parent="1" source="rel_project_task" style="endArrow=none;html=1;" target="tasks">
+                <mxCell id="edge_pt_2" edge="1" parent="1" source="rel_projects_tasks" style="endArrow=none;html=1;" target="tasks">
                     <mxGeometry relative="1" as="geometry"/>
                 </mxCell>
-                <mxCell id="rel_task_tag" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="имеет теги" vertex="1">
-                    <mxGeometry height="50" width="90" x="640" y="170" as="geometry"/>
+                <mxCell id="rel_tasks_records" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;fontSize=12;fillColor=#d5e8d4;strokeColor=#82b366;" value="имеет&amp;nbsp;&lt;div&gt;записи&lt;/div&gt;&lt;div&gt;1 : N&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="80" width="120" x="540" y="400" as="geometry"/>
                 </mxCell>
-                <mxCell id="edge_tt_1" edge="1" parent="1" source="tasks" style="endArrow=none;html=1;" target="rel_task_tag">
+                <mxCell id="edge_tr_1" edge="1" parent="1" source="tasks" style="endArrow=none;html=1;" target="rel_tasks_records">
                     <mxGeometry relative="1" as="geometry"/>
                 </mxCell>
-                <mxCell id="edge_tt_2" edge="1" parent="1" source="rel_task_tag" style="endArrow=none;html=1;" target="tags">
+                <mxCell id="edge_tr_2" edge="1" parent="1" source="rel_tasks_records" style="endArrow=none;html=1;" target="records">
                     <mxGeometry relative="1" as="geometry"/>
                 </mxCell>
-                <mxCell id="rel_task_record" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="имеет записи" vertex="1">
-                    <mxGeometry height="50" width="100" x="420" y="311" as="geometry"/>
+                <mxCell id="rel_tasks_tags" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;fontSize=12;fillColor=#d5e8d4;strokeColor=#82b366;" value="Имеет теги&amp;nbsp;&lt;div&gt;M : N&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="80" width="120" x="760" y="240" as="geometry"/>
                 </mxCell>
-                <mxCell id="edge_tr_1" edge="1" parent="1" source="tasks" style="endArrow=none;html=1;" target="rel_task_record">
+                <mxCell id="edge_tt_1" edge="1" parent="1" source="tasks" style="endArrow=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="rel_tasks_tags">
                     <mxGeometry relative="1" as="geometry"/>
                 </mxCell>
-                <mxCell id="edge_tr_2" edge="1" parent="1" source="rel_task_record" style="endArrow=none;html=1;" target="records">
+                <mxCell id="edge_tt_2" edge="1" parent="1" source="rel_tasks_tags" style="endArrow=none;html=1;" target="tags">
                     <mxGeometry relative="1" as="geometry"/>
                 </mxCell>
-                <mxCell id="rel_task_tags_entity" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="связь M:N" vertex="1">
-                    <mxGeometry height="50" width="90" x="630" y="425" as="geometry"/>
-                </mxCell>
-                <mxCell id="edge_ttt_1" edge="1" parent="1" source="tags" style="endArrow=none;html=1;" target="task_tags">
+                <mxCell id="edge_tasktags_tags" edge="1" parent="1" source="GtrbAWqps3if16SUoFpY-3" style="endArrow=none;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;exitDx=0;exitDy=0;" target="tags">
                     <mxGeometry relative="1" as="geometry"/>
                 </mxCell>
-                <mxCell id="edge_ttt_2" edge="1" parent="1" source="task_tags" style="endArrow=none;html=1;" target="rel_task_tags_entity">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="ODJIPLtZENqqq9cCQmDO-2" edge="1" parent="1" source="rel_task_tags_entity" style="endArrow=none;html=1;entryX=1;entryY=0.39;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" target="records">
+                <mxCell id="edge_tasktags_tasks" edge="1" parent="1" source="GtrbAWqps3if16SUoFpY-6" style="endArrow=none;html=1;entryX=1;entryY=1;entryDx=0;entryDy=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" target="tasks">
                     <mxGeometry relative="1" as="geometry">
-                        <mxPoint x="630" y="450" as="sourcePoint"/>
-                        <mxPoint x="550" y="450" as="targetPoint"/>
+                        <mxPoint x="810" y="420" as="sourcePoint"/>
                     </mxGeometry>
+                </mxCell>
+                <mxCell id="GtrbAWqps3if16SUoFpY-3" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;fontSize=12;fillColor=#d5e8d4;strokeColor=#82b366;" value="Связывает тег&lt;div&gt;N : 1&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="80" width="120" x="960" y="390" as="geometry"/>
+                </mxCell>
+                <mxCell id="GtrbAWqps3if16SUoFpY-4" edge="1" parent="1" source="task_tags" style="endArrow=none;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;exitDx=0;exitDy=0;" target="GtrbAWqps3if16SUoFpY-3">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1040" y="570" as="sourcePoint"/>
+                        <mxPoint x="1040" y="410" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="GtrbAWqps3if16SUoFpY-5" edge="1" parent="1" source="task_tags" style="endArrow=none;html=1;entryX=1;entryY=0.5;exitX=0;exitY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="GtrbAWqps3if16SUoFpY-6">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="960" y="610" as="sourcePoint"/>
+                        <mxPoint x="870" y="510" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="GtrbAWqps3if16SUoFpY-6" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;fontSize=12;fillColor=#d5e8d4;strokeColor=#82b366;" value="&lt;div&gt;Связывает&lt;/div&gt;&lt;div&gt;&amp;nbsp;задачу&lt;/div&gt;&lt;div&gt;N : 1&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="80" width="120" x="770" y="400" as="geometry"/>
                 </mxCell>
             </root>
         </mxGraphModel>

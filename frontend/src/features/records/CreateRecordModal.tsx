@@ -13,11 +13,9 @@ interface CreateRecordModalProps {
 
 export function CreateRecordModal({ isOpen, onClose }: CreateRecordModalProps) {
   const queryClient = useQueryClient();
-  
   const [taskId, setTaskId] = useState<string>('');
   const [startTime, setStartTime] = useState('');
   const [endTime, setEndTime] = useState('');
-
   const { data: tasks = [] } = useQuery({ queryKey: ['tasks'], queryFn: getTasks });
 
   // Мутация для создания записи
@@ -112,9 +110,12 @@ export function CreateRecordModal({ isOpen, onClose }: CreateRecordModalProps) {
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '1rem' }}>
             
-            <button type="button" onClick={onClose} style={btnSecondaryStyle}>Отмена</button>
+            <button type="button" onClick={onClose} style={btnSecondaryStyle}>
+              Отмена
+            </button>
             
-            <button type="submit" disabled={createMutation.isPending || !taskId || !startTime} style={{ ...btnPrimaryStyle, 
+            <button type="submit" disabled={createMutation.isPending || !taskId || !startTime} 
+              style={{ ...btnPrimaryStyle, 
               background: (taskId && startTime) ? 'var(--color-accent)' : 'var(--color-bg-input)' 
             }}>
               {createMutation.isPending ? 'Создание...' : 'Создать'}

@@ -13,7 +13,6 @@ import { ru } from 'date-fns/locale';
 
 
 export function RecordsList() {
-  // Состояние выбранной записи
   const [selectedRecord, setSelectedRecord] = useState<RecordItem | null>(null);
 
   const { data: records = [], isLoading: isLoadingRecords } = useQuery({ 

@@ -34,7 +34,7 @@ export function StatisticsPage() {
   const { data: projects = [] } = useQuery({ queryKey: ['projects'], queryFn: getProjects });
   const { data: tags = [] } = useQuery({ queryKey: ['tags'], queryFn: getTags }); // <--- Загрузка тегов
 
-  // 1. Запрос к бэкенду с учетом всех фильтров
+  // Запрос к бэкенду с учетом всех фильтров
   const { data: statsResponse, isLoading } = useQuery({
     queryKey: ['stats', period, displayBy, selectedProject, selectedTag],
     queryFn: () => getStats(
@@ -47,13 +47,12 @@ export function StatisticsPage() {
 
   const stats = statsResponse?.stats;
 
-  // 2. Словарь цветов: Название -> Цвет
+  // Словарь цветов: Название -> Цвет
   const colorMap = useMemo(() => {
     const map: Record<string, string> = {};
     if (!stats?.total) return map;
 
     if (displayBy === 'PROJECTS') {
-      // Если группируем по проектам, просто берем цвет из total
       stats.total.forEach((item, index) => {
         const color = item.color === '#000000' || !item.color 
           ? DEFAULT_COLORS[index % DEFAULT_COLORS.length] 
@@ -77,13 +76,11 @@ export function StatisticsPage() {
         const baseColor = project?.color || '#7c4dff';
 
         taskNames.forEach((taskName, index) => {
-          // Меняем яркость: +10%, -10%, +20% и т.д.
-          const shade = ((index % 5) - 2) * 10; // -20, -10, 0, 10, 20
+          const shade = ((index % 5) - 2) * 10; 
           map[taskName] = adjustColor(baseColor, shade);
         });
       });
     } else {
-      // Для тегов — как есть
       stats.total.forEach((item, index) => {
         const color = item.color === '#000000' || !item.color 
           ? DEFAULT_COLORS[index % DEFAULT_COLORS.length] 
@@ -95,7 +92,7 @@ export function StatisticsPage() {
     return map;
   }, [stats, displayBy, tasks, projects]);
 
-  // 3. Данные для пирога (переводим часы в минуты)
+  // Данные для круговой диаграммы
   const pieData = useMemo(() => {
     if (!stats?.total) return [];
     return stats.total
@@ -108,7 +105,7 @@ export function StatisticsPage() {
       .sort((a, b) => b.value - a.value);
   }, [stats, colorMap]);
 
-  // 4. Собираем ключи (названия проектов/задач) из всех дней
+  // Собираем ключи (названия проектов/задач) из всех дней
   const timelineKeys = useMemo(() => {
     if (!stats?.timeline) return [];
     const keys = new Set<string>();
@@ -118,7 +115,7 @@ export function StatisticsPage() {
     return Array.from(keys);
   }, [stats]);
 
-  // 5. Данные для столбцов и линий
+  // Данные для столбцовой и линейной диаграммы
   const timelineData = useMemo(() => {
     if (!stats?.timeline) return [];
     
@@ -156,19 +153,30 @@ export function StatisticsPage() {
         <div style={{ flex: 2, display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           
           {/* Панель управления */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', background: 'var(--color-bg-panel)', padding: '1rem 1.5rem', borderRadius: '12px', border: '1px solid var(--color-border)' }}>
+          <div style={{ 
+            display: 'flex', 
+            alignItems: 'center', 
+            gap: '1.5rem', 
+            background: 'var(--color-bg-panel)', 
+            padding: '1rem 1.5rem', 
+            borderRadius: '12px', 
+            border: '1px solid var(--color-border)' 
+          }}>
             <div style={{ display: 'flex', gap: '1rem' }}>
-              <button onClick={() => setChartType('pie')} style={{ ...squareBtnStyle, background: chartType === 'pie' ? 'var(--color-accent-muted)' : 'transparent' }}>
+              <button onClick={() => setChartType('pie')} 
+                style={{ ...squareBtnStyle, background: chartType === 'pie' ? 'var(--color-accent-muted)' : 'transparent' }}>
                 <div style={{ width: 24, height: 24, borderRadius: '50%', border: '3px solid var(--color-text-main)' }} />
               </button>
-              <button onClick={() => setChartType('bar')} style={{ ...squareBtnStyle, background: chartType === 'bar' ? 'var(--color-accent-muted)' : 'transparent' }}>
+              <button onClick={() => setChartType('bar')} 
+                style={{ ...squareBtnStyle, background: chartType === 'bar' ? 'var(--color-accent-muted)' : 'transparent' }}>
                  <div style={{ display: 'flex', gap: 3, alignItems: 'flex-end', height: 24 }}>
                   <div style={{ width: 5, height: 12, background: 'var(--color-text-main)' }} />
                   <div style={{ width: 5, height: 20, background: 'var(--color-text-main)' }} />
                   <div style={{ width: 5, height: 15, background: 'var(--color-text-main)' }} />
                 </div>
               </button>
-              <button onClick={() => setChartType('line')} style={{ ...squareBtnStyle, background: chartType === 'line' ? 'var(--color-accent-muted)' : 'transparent' }}>
+              <button onClick={() => setChartType('line')} 
+              style={{ ...squareBtnStyle, background: chartType === 'line' ? 'var(--color-accent-muted)' : 'transparent' }}>
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--color-text-main)" strokeWidth="3"><polyline points="3 17 9 11 13 15 21 7" /></svg>
               </button>
             </div>
@@ -182,7 +190,11 @@ export function StatisticsPage() {
           </div>
 
           {/* ГРАФИК */}
-          <div style={{ flex: 1, background: 'var(--color-bg-panel)', borderRadius: '12px', border: '1px solid var(--color-border)', padding: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '400px' }}>
+          <div style={{ 
+            flex: 1, background: 'var(--color-bg-panel)', borderRadius: '12px', 
+            border: '1px solid var(--color-border)', padding: '1rem', display: 'flex', 
+            alignItems: 'center', justifyContent: 'center', minHeight: '400px' 
+          }}>
             <ResponsiveContainer width="100%" height="100%">
               {chartType === 'pie' ? (
                 <PieChart>
@@ -285,6 +297,27 @@ export function StatisticsPage() {
   );
 }
 
-const squareBtnStyle = { width: '65px', height: '65px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid var(--color-border)', borderRadius: '12px', cursor: 'pointer', transition: 'background 0.2s', color: 'var(--color-text-main)', padding: 0 };
-const selectStyle = { background: 'var(--color-bg-input)', border: '1px solid var(--color-border)', color: 'var(--color-text-main)', padding: '0.75rem 1rem', borderRadius: '8px', outline: 'none', cursor: 'pointer', width: '100%', fontSize: '1rem' };
-const tooltipStyle = { background: 'var(--color-bg-input)', border: 'none', borderRadius: '8px', color: '#fff', fontSize: '1rem' };
+const squareBtnStyle = { 
+  width: '65px', height: '65px', display: 'flex', 
+  alignItems: 'center', justifyContent: 'center', 
+  border: '2px solid var(--color-border)', 
+  borderRadius: '12px', cursor: 'pointer', 
+  transition: 'background 0.2s', 
+  color: 'var(--color-text-main)', padding: 0 
+};
+const selectStyle = { 
+  background: 'var(--color-bg-input)', 
+  border: '1px solid var(--color-border)', 
+  color: 'var(--color-text-main)', 
+  padding: '0.75rem 1rem', 
+  borderRadius: '8px', 
+  outline: 'none', cursor: 'pointer', 
+  width: '100%', fontSize: '1rem' 
+};
+const tooltipStyle = { 
+  background: 'var(--color-bg-input)', 
+  border: 'none', 
+  borderRadius: '8px', 
+  color: '#fff', 
+  fontSize: '1rem' 
+};

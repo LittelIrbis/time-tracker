@@ -18,13 +18,8 @@ interface RecordDetailsModalProps {
 export function RecordDetailsModal({ record: initialRecord, task, project, onClose }: RecordDetailsModalProps) {
   const queryClient = useQueryClient();
   const [isEditing, setIsEditing] = useState(false);
-
-  // 1. Подтягиваем все записи из кэша
   const { data: allRecords = [] } = useQuery({ queryKey: ['records'], queryFn: getRecords });
-
-  // 2. Находим нашу запись по ID. Если она обновилась в кэше, мы берем новую версию.
   const record = allRecords.find(r => r.id === initialRecord?.id) || initialRecord;
-
   const deleteMutation = useMutation({
     mutationFn: deleteRecord,
     onSuccess: () => {

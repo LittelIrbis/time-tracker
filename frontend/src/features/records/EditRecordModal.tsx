@@ -10,7 +10,6 @@ interface EditRecordModalProps {
 
 export function EditRecordModal({ record, onClose }: EditRecordModalProps) {
   const queryClient = useQueryClient();
-  
   const [startTime, setStartTime] = useState('');
   const [endTime, setEndTime] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -53,7 +52,6 @@ export function EditRecordModal({ record, onClose }: EditRecordModalProps) {
       return;
     }
 
-    // Отправляем на бэкенд. Преобразуем локальное время в ISO (UTC)
     updateMutation.mutate({
       id: record.id,
       start_time: new Date(startTime).toISOString(),

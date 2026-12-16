@@ -118,3 +118,113 @@ pub async fn update_task(
 
     result
 }
+
+
+#[cfg(test)]
+mod tests {
+
+    use super::*;
+
+    use chrono::{TimeDelta, DurationRound};
+    use sqlx::PgPool;
+
+    use crate::app::state::AppState;
+
+    async fn create_tasks(pool: &PgPool) -> Vec<Task> {
+        // we should truncate due to Postgres stores timestamps with microsecond precision, while
+        // chrono uses nanoseconds
+        let now = chrono::Utc::now().duration_trunc(TimeDelta::microseconds(1)).unwrap();
+
+        let tasks = vec![
+            Task {
+                id: 1,
+                name: String::from("first"),
+                start: now,
+                end: None,
+                project_id: None,
+                planned_until: None,
+                is_completed: false,
+                tags: vec![],
+            },
+            Task {
+                id: 2,
+                name: String::from("second"),
+                start: now,
+                end: Some(now + chrono::Duration::hours(1)),
+                project_id: None,
+                planned_until: None,
+                is_completed: false,
+                tags: vec![],
+            },
+        ];
+
+        for task in &tasks {
+            sqlx::query(
+                "INSERT INTO tasks \
+                (id, name, start, \"end\", project_id, planned_until, is_completed) \
+                VALUES ($1, $2, $3, $4, $5, $6, $7)"
+            )
+                .bind(task.id)
+                .bind(&task.name)
+                .bind(task.start)
+                .bind(task.end)
+                .bind(task.project_id)
+                .bind(task.planned_until)
+                .bind(task.is_completed)
+                .execute(pool)
+                .await
+                .unwrap();
+        }
+
+        tasks
+    }
+
+    /// Test that updating a task works correctly.
+    ///
+    /// Test checks that the returned from the function task has the same values as the input, and
+    /// that the task is actually updated in the database with the same values too
+    #[sqlx::test]
+    async fn update_works(pool: PgPool) {
+
+        let db_tasks = create_tasks(&pool).await;
+
+        let state = Arc::new(AppState { db_pool: pool });
+
+        let target_task_id = db_tasks[0].id;
+        let new_task_name = "updated";
+        let new_is_completed = true;
+
+        let update_task_input = UpdateTask {
+            id: target_task_id,
+            new_name: Some(String::from(new_task_name)),
+            new_start: None,
+            new_end: None,
+            new_project_id: None,
+            new_planned_until: None,
+            new_is_completed: Some(new_is_completed),
+            new_tag_ids: None,
+        };
+
+        let updated_task = update_task(State(state.clone()), Json(update_task_input)).await;
+
+        assert_eq!(updated_task.operation_result.status, OperationResultStatus::Ok);
+        assert!(updated_task.task.is_some());
+
+        assert_eq!(updated_task.task.as_ref().unwrap().id, target_task_id);
+        assert_eq!(updated_task.task.as_ref().unwrap().name, new_task_name);
+        assert_eq!(updated_task.task.as_ref().unwrap().is_completed, new_is_completed);
+
+        let target_task_db = sqlx::query_as::<_, Task>(
+            "SELECT id, name, start, \"end\", project_id, planned_until, is_completed \
+            FROM tasks WHERE id = $1"
+        )
+            .bind(target_task_id)
+            .fetch_one(&state.db_pool)
+            .await
+            .unwrap();
+
+        assert_eq!(updated_task.task.as_ref().unwrap().id, target_task_db.id);
+        assert_eq!(updated_task.task.as_ref().unwrap().name, target_task_db.name);
+        assert_eq!(updated_task.task.as_ref().unwrap().is_completed, target_task_db.is_completed);
+    }
+}

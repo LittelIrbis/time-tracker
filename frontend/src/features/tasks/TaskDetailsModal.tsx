@@ -27,7 +27,6 @@ export function TaskDetailsModal({ task: initialTask, project, onClose }: TaskDe
   const task = allTasks.find(t => t.id === initialTask?.id) || initialTask;
 
   const taskRecords = allRecords.filter(r => r.task_id === task?.id);
-  
   const totalSeconds = taskRecords.reduce((acc, record) => {
     const start = new Date(record.start_time).getTime();
     const end = record.end_time ? new Date(record.end_time).getTime() : new Date().getTime();

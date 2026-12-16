@@ -31,18 +31,32 @@ export function TagDetailsModal({ tag: initialTag, onClose }: TagDetailsModalPro
   return (
     <>
       <div style={{
-        position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-        background: 'rgba(0, 0, 0, 0.7)', display: 'flex', 
-        alignItems: 'center', justifyContent: 'center', zIndex: 1000
+        position: 'fixed', 
+        top: 0, 
+        left: 0, 
+        right: 0, 
+        bottom: 0,
+        background: 'rgba(0, 0, 0, 0.7)', 
+        display: 'flex', 
+        alignItems: 'center', 
+        justifyContent: 'center', 
+        zIndex: 1000
       }}>
         <div style={{
-          background: 'var(--color-bg-panel)', padding: '2rem', borderRadius: '12px',
-          width: '100%', maxWidth: '400px', border: '1px solid var(--color-border)',
+          background: 'var(--color-bg-panel)', 
+          padding: '2rem', 
+          borderRadius: '12px',
+          width: '100%', 
+          maxWidth: '400px', 
+          border: '1px solid var(--color-border)',
           boxShadow: '0 10px 30px rgba(0,0,0,0.5)'
         }}>
           
-          <div style={{ display: 'flex', justifyContent: 'space-between', 
-            alignItems: 'center', marginBottom: '1.5rem' 
+          <div style={{ 
+            display: 'flex', 
+            justifyContent: 'space-between', 
+            alignItems: 'center', 
+            marginBottom: '1.5rem' 
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
               
@@ -53,8 +67,13 @@ export function TagDetailsModal({ tag: initialTag, onClose }: TagDetailsModalPro
               {/* Кнопка-карандаш */}
               <button 
                 onClick={() => setIsEditing(true)} 
-                style={{ background: 'transparent', border: 'none', 
-                  color: 'var(--color-text-muted)', cursor: 'pointer', fontSize: '1.2rem' }} 
+                style={{ 
+                  background: 'transparent', 
+                  border: 'none', 
+                  color: 'var(--color-text-muted)', 
+                  cursor: 'pointer', 
+                  fontSize: '1.2rem' 
+                }} 
                 title="Редактировать тег"
               >
                 ✎
@@ -62,8 +81,12 @@ export function TagDetailsModal({ tag: initialTag, onClose }: TagDetailsModalPro
 
             </div>
             <button onClick={onClose} 
-            style={{ background: 'transparent', border: 'none', color: 'var(--color-text-muted)', 
-              fontSize: '1.5rem', cursor: 'pointer' 
+            style={{ 
+              background: 'transparent', 
+              border: 'none', 
+              color: 'var(--color-text-muted)', 
+              fontSize: '1.5rem', 
+              cursor: 'pointer' 
             }}>×</button>
           </div>
 
@@ -72,17 +95,27 @@ export function TagDetailsModal({ tag: initialTag, onClose }: TagDetailsModalPro
             <button 
               onClick={() => deleteMutation.mutate(tag.id)} 
               disabled={deleteMutation.isPending} 
-              style={{ padding: '0.75rem 1.5rem', background: 'transparent', 
-                border: '1px solid var(--color-danger)', color: 'var(--color-danger)', 
-                borderRadius: '8px', cursor: 'pointer' }}
+              style={{ 
+                padding: '0.75rem 1.5rem', 
+                background: 'transparent', 
+                border: '1px solid var(--color-danger)', 
+                color: 'var(--color-danger)', 
+                borderRadius: '8px', 
+                cursor: 'pointer' 
+              }}
             >
               {deleteMutation.isPending ? 'Удаление...' : 'Удалить тег'}
             </button>
             
             <button 
               onClick={() => setIsEditing(true)} 
-              style={{ padding: '0.75rem 1.5rem', background: 'var(--color-accent)', 
-                border: 'none', color: '#fff', borderRadius: '8px', cursor: 'pointer' }}
+              style={{ 
+                padding: '0.75rem 1.5rem', 
+                background: 'var(--color-accent)', 
+                border: 'none', color: '#fff', 
+                borderRadius: '8px', 
+                cursor: 'pointer' 
+              }}
             >
               Редактировать
             </button>

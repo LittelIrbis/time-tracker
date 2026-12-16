@@ -21,7 +21,7 @@ export function DashboardPage() {
         overflow: 'hidden',
       }}>
         
-        {/* левая колонка ============================================================ */}
+        {/* левая колонка */}
         <div style={{ 
           display: 'flex',
           flexDirection: 'column', 
@@ -33,7 +33,7 @@ export function DashboardPage() {
           <TasksToDo />
         </div>
 
-        {/* правая колонка ============================================================ */}
+        {/* правая колонка */}
         <div style={{ 
           display: 'flex',
           flexDirection: 'column',

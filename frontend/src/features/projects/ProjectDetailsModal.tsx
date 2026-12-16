@@ -19,9 +19,7 @@ export function ProjectDetailsModal({ project: initialProject, onClose }: Projec
   const queryClient = useQueryClient();
   const [isEditing, setIsEditing] = useState(false);
   const [isCreateTaskOpen, setIsCreateTaskOpen] = useState(false);
-
   const { data: projects = [] } = useQuery({ queryKey: ['projects'], queryFn: getProjects });
-
   const project = projects.find(p => p.id === initialProject?.id) || initialProject;
 
   const { data: stats } = useQuery({
@@ -31,9 +29,7 @@ export function ProjectDetailsModal({ project: initialProject, onClose }: Projec
   });
 
   const { data: allTasks = [] } = useQuery({ queryKey: ['tasks'], queryFn: getTasks });
-
   const projectTasks = allTasks.filter(t => t.project_id === project?.id);
-
   const deleteMutation = useMutation({
     mutationFn: deleteProject,
     onSuccess: () => {
@@ -134,7 +130,9 @@ export function ProjectDetailsModal({ project: initialProject, onClose }: Projec
 
           {/* Дедлайн */}
           <div style={{ background: 'var(--color-bg-input)', padding: '1rem', borderRadius: '8px', marginBottom: '1rem' }}>
-            <h3 style={{ margin: '0 0 0.5rem 0', color: 'var(--color-text-main)', fontSize: '1.1rem' }}>Дедлайн</h3>
+            <h3 style={{ margin: '0 0 0.5rem 0', color: 'var(--color-text-main)', fontSize: '1.1rem' }}>
+              Дедлайн
+            2</h3>
             
             <p style={{ margin: 0, color: 'var(--color-text-muted)' }}>
               {project.default_deadline 
@@ -146,7 +144,7 @@ export function ProjectDetailsModal({ project: initialProject, onClose }: Projec
           {/* Список задач */}
           <div style={{ background: 'var(--color-bg-input)', padding: '1rem', borderRadius: '8px', marginBottom: '2rem' }}>
             
-            {/* Заголовок блока задач + кнопка "+" */}
+            {/* Заголовок блока задач и кнопка + */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
               <h3 style={{ margin: 0, color: 'var(--color-text-main)', fontSize: '1.1rem' }}>Задачи</h3>
               <button 
@@ -199,7 +197,7 @@ export function ProjectDetailsModal({ project: initialProject, onClose }: Projec
             )}
           </div>
 
-          {/* Кнопки внизу */}
+          {/* Кнопки */}
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
             <button onClick={() => deleteMutation.mutate(project.id)} disabled={deleteMutation.isPending} 
             style={{ 
@@ -229,7 +227,7 @@ export function ProjectDetailsModal({ project: initialProject, onClose }: Projec
         </div>
       </div>
 
-      {/* МОДАЛКА РЕДАКТИРОВАНИЯ ПРОЕКТА */}
+      {/* модалка редактирования проекта */}
       {isEditing && (
         <EditProjectModal 
           project={project} 
@@ -240,7 +238,7 @@ export function ProjectDetailsModal({ project: initialProject, onClose }: Projec
         />
       )}
 
-      {/* МОДАЛКА СОЗДАНИЯ ЗАДАЧИ */}
+      {/* модалка создания задачи */}
       <CreateTaskModal 
         isOpen={isCreateTaskOpen} 
         onClose={() => setIsCreateTaskOpen(false)} 

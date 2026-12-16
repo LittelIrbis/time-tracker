@@ -4,7 +4,7 @@ use serde::{Serialize, Deserialize};
 use crate::tags::base::Tag;
 
 
-#[derive(Serialize, Deserialize, sqlx::FromRow)]
+#[derive(Serialize, Deserialize, sqlx::FromRow, Debug)]
 pub struct Task {
     pub id: i64,
     pub name: String,

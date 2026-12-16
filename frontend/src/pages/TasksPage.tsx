@@ -25,7 +25,6 @@ export function TasksPage() {
   const { data: projects = [], isLoading: isLoadingProjects } = useQuery({ queryKey: ['projects'], queryFn: getProjects });
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState<'all' | 'planned' | 'completed'>('planned');
-
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
 
   const filteredAndSortedTasks = useMemo(() => {

@@ -37,7 +37,7 @@ export function RecordsPage() {
   const filteredAndSortedRecords = useMemo(() => {
     let result = [...records];
 
-    // 1. Фильтр по проекту
+    // Фильтр по проекту
     if (projectFilter !== 'all') {
       result = result.filter(record => {
         const task = tasks.find(t => t.id === record.task_id);
@@ -45,7 +45,7 @@ export function RecordsPage() {
       });
     }
 
-    // 2. Фильтр по дате
+    // Фильтр по дате
     if (dateRange !== 'all') {
       result = result.filter(record => {
         const date = new Date(record.start_time);
@@ -57,7 +57,7 @@ export function RecordsPage() {
       });
     }
 
-    // 3. Фильтр по времени начала
+    // Фильтр по времени начала
     return result.sort((a, b) => {
       const timeA = new Date(a.start_time).getTime();
       const timeB = new Date(b.start_time).getTime();
@@ -123,7 +123,8 @@ export function RecordsPage() {
           </select>
 
           {/* Фильтр по проекту */}
-          <select value={projectFilter} onChange={e => setProjectFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))} style={selectStyle}>
+          <select value={projectFilter} onChange={e => setProjectFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))} 
+          style={selectStyle}>
             <option value="all">Все проекты</option>
             {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>

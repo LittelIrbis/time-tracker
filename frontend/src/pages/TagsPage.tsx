@@ -33,7 +33,11 @@ export function TagsPage() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
         
         {/* Панель сортировки */}
-        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', background: 'var(--color-bg-panel)', padding: '1rem', borderRadius: '8px', border: '1px solid var(--color-border)' }}>
+        <div style={{ 
+          display: 'flex', gap: '1rem', 
+          alignItems: 'center', background: 'var(--color-bg-panel)', 
+          padding: '1rem', borderRadius: '8px', border: '1px solid var(--color-border)' 
+        }}>
           <button onClick={() => setSortAsc(!sortAsc)} style={btnStyle}>
             {sortAsc ? '↑' : '↓'} По названию
           </button>
@@ -116,6 +120,10 @@ export function TagsPage() {
 }
 
 const btnStyle = {
-  background: 'var(--color-bg-input)', border: '1px solid var(--color-border)', 
-  color: 'var(--color-text-main)', padding: '0.6rem 1.2rem', borderRadius: '8px', cursor: 'pointer'
+  background: 'var(--color-bg-input)', 
+  border: '1px solid var(--color-border)', 
+  color: 'var(--color-text-main)', 
+  padding: '0.6rem 1.2rem', 
+  borderRadius: '8px', 
+  cursor: 'pointer'
 };

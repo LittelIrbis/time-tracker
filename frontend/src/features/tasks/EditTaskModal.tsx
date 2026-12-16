@@ -14,12 +14,10 @@ interface EditTaskModalProps {
 
 export function EditTaskModal({ task, onClose }: EditTaskModalProps) {
   const queryClient = useQueryClient();
-  
   const [name, setName] = useState('');
   const [projectId, setProjectId] = useState<string>('');
   const [deadline, setDeadline] = useState('');
   const [selectedTagIds, setSelectedTagIds] = useState<number[]>([]);
-
   const { data: projects = [] } = useQuery({ queryKey: ['projects'], queryFn: getProjects });
 
   // Заполнение формы данными

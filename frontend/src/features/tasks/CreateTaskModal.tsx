@@ -17,8 +17,7 @@ export function CreateTaskModal({ isOpen, onClose, initialProjectId }: CreateTas
   const queryClient = useQueryClient();
   const { data: tags = [] } = useQuery({ queryKey: ['tags'], queryFn: getTags });
   const [selectedTagIds, setSelectedTagIds] = useState<number[]>([]);
-  
-  // Состояния формы
+
   const [name, setName] = useState('');
   const [deadline, setDeadline] = useState('');
   const [projectId, setProjectId] = useState<string>(initialProjectId ? String(initialProjectId) : '');
@@ -30,23 +29,19 @@ export function CreateTaskModal({ isOpen, onClose, initialProjectId }: CreateTas
   };
 
 
-  // Обновление информации
   useEffect(() => {
     if (isOpen) {
       setProjectId(initialProjectId ? String(initialProjectId) : '');
     }
   }, [isOpen, initialProjectId]);
 
-  // Загрузка проектов для выпадающего списка
   const { data: projects = [] } = useQuery({ queryKey: ['projects'], queryFn: getProjects });
-
   const createMutation = useMutation({
     mutationFn: createTask,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
       queryClient.invalidateQueries({ queryKey: ['project-stats'] });
       
-      // Очистка формы
       setName('');
       setProjectId('');
       setDeadline('');
@@ -62,14 +57,13 @@ export function CreateTaskModal({ isOpen, onClose, initialProjectId }: CreateTas
 
     let finalProjectId: number | null = projectId ? Number(projectId) : null;
 
-    // Если проект не выбран — ищем или создаем "Без проекта"
+    // Если проект не выбран поиск или создание "Без проекта"
     if (!finalProjectId) {
       try {
         const defaultProject = await getOrCreateDefaultProject();
         finalProjectId = defaultProject.id;
       } catch (error) {
         console.error("Не удалось получить дефолтный проект", error);
-        // Если не удалось, можно либо прервать создание, либо отправить null (зависит от логики бэка)
         return; 
       }
     }
@@ -191,7 +185,6 @@ export function CreateTaskModal({ isOpen, onClose, initialProjectId }: CreateTas
   );
 }
 
-// Стили
 const labelStyle = { 
   display: 'block', 
   color: 'var(--color-text-muted)', 

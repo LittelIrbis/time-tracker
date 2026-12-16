@@ -9,11 +9,13 @@ interface CreateProjectModalProps {
 }
 
 export function CreateProjectModal({ isOpen, onClose }: CreateProjectModalProps) {
+
   const queryClient = useQueryClient();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [color, setColor] = useState('#7c4dff');
   const [deadline, setDeadline] = useState('');
+
   const createMutation = useMutation({
     mutationFn: createProject,
     onSuccess: () => {
@@ -25,13 +27,9 @@ export function CreateProjectModal({ isOpen, onClose }: CreateProjectModalProps)
     },
   });
 
-  if (!isOpen) return null;
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
-
-    const default_deadline = deadline ? new Date(deadline).toISOString() : null;
 
     createMutation.mutate({
       name: name.trim(),
@@ -39,6 +37,8 @@ export function CreateProjectModal({ isOpen, onClose }: CreateProjectModalProps)
       color,
     });
   };
+
+  if (!isOpen) return null;
 
   return (
     <div style={{
@@ -83,7 +83,7 @@ export function CreateProjectModal({ isOpen, onClose }: CreateProjectModalProps)
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Например: Дизайн лендинга"
+              placeholder="Название проекта"
               autoFocus
               style={{
                 width: '100%',
@@ -105,7 +105,7 @@ export function CreateProjectModal({ isOpen, onClose }: CreateProjectModalProps)
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Краткое описание проекта"
+              placeholder="Описание проекта"
               rows={3}
               style={{
                 width: '100%',
@@ -163,8 +163,7 @@ export function CreateProjectModal({ isOpen, onClose }: CreateProjectModalProps)
                 borderRadius: '8px',
                 color: 'var(--color-text-main)',
                 cursor: 'pointer',
-              }}
-            >
+              }}>
               Отмена
             </button>
 
@@ -189,7 +188,7 @@ export function CreateProjectModal({ isOpen, onClose }: CreateProjectModalProps)
             {/*Дедлайн */}
           <div>
             <label style={{ display: 'block', color: 'var(--color-text-muted)', marginBottom: '0.5rem', fontSize: '0.9rem' }}>
-              Дедлайн (по умолчанию для задач)
+              Дедлайн
             </label>
             <input
               type="datetime-local"

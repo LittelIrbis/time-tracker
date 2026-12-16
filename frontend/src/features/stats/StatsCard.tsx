@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
+
 import { getRecords } from '../../shared/api/records';
 import { getTasks } from '../../shared/api/tasks';
 import { getProjects } from '../../shared/api/projects';
+
 import { isToday } from 'date-fns';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 
@@ -9,11 +11,10 @@ export function StatsCard() {
   const { data: records = [] } = useQuery({ queryKey: ['records'], queryFn: getRecords });
   const { data: tasks = [] } = useQuery({ queryKey: ['tasks'], queryFn: getTasks });
   const { data: projects = [] } = useQuery({ queryKey: ['projects'], queryFn: getProjects });
-
   const todayRecords = records.filter(r => isToday(new Date(r.start_time)));
+  const taskTimeMap: Record<string, { name: string, seconds: number, color: string }> = {};
 
   let totalSeconds = 0;
-  const taskTimeMap: Record<string, { name: string, seconds: number, color: string }> = {};
 
   todayRecords.forEach(record => {
     const start = new Date(record.start_time).getTime();
@@ -24,11 +25,7 @@ export function StatsCard() {
 
     const task = tasks.find(t => t.id === record.task_id);
     if (!task) return;
-
     const project = projects.find(p => p.id === task.project_id);
-    
-    // --- ЛОГИКА ЦВЕТА ---
-    // Если есть проект, берем его цвет. Если нет — берем основной фиолетовый цвет из темы.
     const color = project?.color || 'var(--color-accent)';
 
     if (!taskTimeMap[task.name]) {
@@ -64,7 +61,7 @@ export function StatsCard() {
       overflow: 'hidden',
     }}>
       
-      {/* ШАПКА */}
+      {/* шапка */}
       <div style={{ 
         background: 'var(--color-accent-muted)', 
         padding: '1rem 1.5rem', 
@@ -74,7 +71,7 @@ export function StatsCard() {
         <h2 style={{ margin: 0, color: '#fff', fontSize: '1.2rem' }}>Сегодня</h2>
       </div>
 
-      {/* КОНТЕНТ */}
+      {/* страница */}
       <div style={{ 
         display: 'flex', 
         flex: 1, 
@@ -84,7 +81,7 @@ export function StatsCard() {
         alignItems: 'center'
       }}>
         
-        {/*левая часть */}
+        {/* левая часть */}
         <div style={{ 
           width: '200px',
           height: '200px', 
@@ -147,7 +144,7 @@ export function StatsCard() {
             </div>
           </div>
 
-          {/* СПИСОК ЗАДАЧ */}
+          {/* список задач */}
           <div style={{ 
             flex: 1, 
             overflowY: 'auto', 
@@ -162,7 +159,7 @@ export function StatsCard() {
               <div key={item.name} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <span style={{ width: 10, height: 10, borderRadius: '50%', background: item.color, flexShrink: 0 }} />
                 
-                {/* Текст с обрезкой (чтобы не расползался) */}
+                {/* Текст */}
                 <span style={{ 
                   color: 'var(--color-text-main)', 
                   maxWidth: '250px', 
@@ -180,7 +177,9 @@ export function StatsCard() {
               </div>
             ))}
             {chartData.length === 0 && (
-              <p style={{ color: 'var(--color-text-muted)', fontSize: '0.9rem', margin: 0 }}>Начни работу, чтобы увидеть статистику.</p>
+              <p style={{ color: 'var(--color-text-muted)', fontSize: '0.9rem', margin: 0 }}>
+                Пока нет записей
+              </p>
             )}
           </div>
 

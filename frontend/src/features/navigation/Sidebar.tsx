@@ -98,8 +98,8 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
           borderRadius: '8px',
           cursor: 'pointer',
           display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
+          alignItems: 'right',
+          justifyContent: 'right',
           transition: 'background 0.2s',
           marginTop: 'auto'
         }}

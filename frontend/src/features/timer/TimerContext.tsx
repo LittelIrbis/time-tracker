@@ -1,8 +1,9 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
+import type { ReactNode } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+
 import { getTasks, createTask } from '../../shared/api/tasks';
 import { getRecords, startRecord, stopRecord } from '../../shared/api/records';
-import type { Record as RecordItem } from '../../shared/types/api'; // Используем алиас, чтобы не конфликтовать с встроенным Record
 
 interface TimerContextType {
   isRunning: boolean;
@@ -25,11 +26,11 @@ export function TimerProvider({ children }: { children: ReactNode }) {
   const [activeRecordId, setActiveRecordId] = useState<number | null>(null);
   const [activeTaskName, setActiveTaskName] = useState<string | null>(null);
 
-  // 1. Загружаем данные для поиска активных записей
+  // Загружаем данные для поиска активных записей
   const { data: tasks = [] } = useQuery({ queryKey: ['tasks'], queryFn: getTasks });
   const { data: records = [] } = useQuery({ queryKey: ['records'], queryFn: getRecords });
 
-  // 2. При загрузке страницы ищем активную запись (end_time === null)
+  // При загрузке страницы ищем активную запись (end_time === null)
   useEffect(() => {
     if (records.length === 0 || tasks.length === 0) return;
 
@@ -47,7 +48,6 @@ export function TimerProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      // Иначе подхватываем её
       const task = tasks.find(t => t.id === activeRecord.task_id);
       if (task) {
         setActiveRecordId(activeRecord.id);
@@ -59,7 +59,7 @@ export function TimerProvider({ children }: { children: ReactNode }) {
     }
   }, [records, tasks, queryClient]);
 
-  // 3. Тиканье таймера
+  // Тиканье таймера
   useEffect(() => {
     let interval: ReturnType<typeof setInterval>;
     if (isRunning) {
@@ -76,7 +76,6 @@ export function TimerProvider({ children }: { children: ReactNode }) {
     return () => clearInterval(interval);
   }, [isRunning]);
 
-  // 4. Мутации
   const startMutation = useMutation({
     mutationFn: async ({ name, isNew }: { name: string; isNew: boolean }) => {
       let taskId;
@@ -110,7 +109,7 @@ export function TimerProvider({ children }: { children: ReactNode }) {
     }
   });
 
-  // 5. Функции управления
+  // Функции управления
   const startTimer = (name: string, isNew: boolean) => {
     if (isRunning) return;
     startMutation.mutate({ name, isNew });

@@ -95,7 +95,7 @@ export function ProjectsPage() {
             alignItems: 'start'
           }}>
             
-            {/* Карточка "Новый проект" */}
+            {/* Карточка "новый проект" */}
             <div style={{
               background: 'transparent',
               border: '2px dashed var(--color-accent-muted)',
@@ -165,7 +165,9 @@ export function ProjectsPage() {
                   </div>
                   
                   {/* Тело карточки*/}
-                  <div style={{ padding: '1.5rem', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '0.75rem' }}>
+                  <div style={{ 
+                    padding: '1.5rem', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '0.75rem' 
+                  }}>
                     
                     <div style={{ color: 'var(--color-text-main)', fontSize: '0.95rem' }}>
                       Выполнено задач: <strong>{completedTasks}</strong> / {totalTasks}
