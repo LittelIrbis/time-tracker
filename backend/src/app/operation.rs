@@ -7,7 +7,7 @@ use axum::extract::State;
 use crate::AppState;
 
 
-#[derive(Serialize)]
+#[derive(Serialize, Debug, PartialEq)]
 pub enum OperationResultStatus {
     Ok,
     Error,
@@ -15,12 +15,12 @@ pub enum OperationResultStatus {
     BadRequest,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Debug)]
 pub struct OperationResult {
     pub status: OperationResultStatus,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Debug)]
 pub struct DeleteObject {
     pub id: i64,
 }
