@@ -35,16 +35,30 @@ export function CreateRecordModal({ isOpen, onClose }: CreateRecordModalProps) {
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!taskId || !startTime) return;
+  const [error, setError] = useState<string | null>(null);
 
-    createMutation.mutate({
-      task_id: Number(taskId),
-      start_time: new Date(startTime).toISOString(),
-      end_time: endTime ? new Date(endTime).toISOString() : null,
-    });
-  };
+  const handleSubmit = (e: React.FormEvent) => {
+  e.preventDefault();
+  setError(null);
+
+  if (!taskId || !startTime) {
+    setError('Выберите задачу и укажите время начала');
+    return;
+  }
+
+  if (endTime && new Date(endTime) < new Date(startTime)) {
+    setError('Время окончания не может быть раньше времени начала');
+    return;
+  }
+
+  createMutation.mutate({
+    task_id: Number(taskId),
+    start_time: new Date(startTime).toISOString(),
+    end_time: endTime ? new Date(endTime).toISOString() : null,
+  });
+};
+
+  
 
   return (
     <div style={{
@@ -85,12 +99,12 @@ export function CreateRecordModal({ isOpen, onClose }: CreateRecordModalProps) {
           {/* Время начала */}
           <div>
             <label style={labelStyle}>Время начала *</label>
-            <input 
-              type="datetime-local" 
-              value={startTime} 
-              onChange={(e) => setStartTime(e.target.value)} 
-              style={{ ...inputStyle, colorScheme: 'dark' }} 
-              required
+            <input
+              type="datetime-local"
+              value={endTime}
+              onChange={(e) => setEndTime(e.target.value)}
+              min={startTime}
+              style={{ ...inputStyle, colorScheme: 'dark' }}
             />
           </div>
 
@@ -107,6 +121,12 @@ export function CreateRecordModal({ isOpen, onClose }: CreateRecordModalProps) {
               Оставьте пустым, если запись еще идет
             </small>
           </div>
+
+          {error && (
+            <p style={{ color: 'var(--color-danger)', fontSize: '0.9rem', margin: 0 }}>
+              {error}
+            </p>
+          )}
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '1rem' }}>
             
